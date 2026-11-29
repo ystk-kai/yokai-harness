@@ -27,6 +27,32 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-11-30
+
+この実行でも Grep ツールと grep コマンドは使えず、照合は `~/.claude/settings.json` と `skills/ja-slop-review/SKILL.md` を Read で確かめた (Stop hook は無く、PreToolUse hook は commit・Codex 向けプロンプト・ファイル走査の 3 種の固定規則。検証役の subagent も無い)。内訳は RECOMMENDED 1 件・FYI 6 件。再蒸留の段で「中」と返った Stop hook・検証役の 2 件は、このハーネスに当たらないので FYI に落とした。claude-code-best-practice (ON HOLD の再掲・no-drift・workflows 表の ★ 数とステップ列の書き換えだけ) と nihongo (匿名化した文での意味照合スクリプトの修正と導入ページの UI 修正だけ) は候補なし。
+
+### 再蒸留 (meiseki) から
+
+v0.12.0 (`6ecbea4`)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | RECOMMENDED | skill | `ja-slop-review/SKILL.md` 手順 7 は、印の数か値が違えば種類を問わず「段落を 1 回直し、まだ違えば原文の段落に戻す」としている。meiseki は、言い換えの余地がない事実 (数値・識別子・インラインコード・「」の語) は直らなければ戻し、否定・条件・確度の印の増減は自動で戻さず読み比べに回す、と分けた。正しい言い換え (「場合には」→「〜と」、「保証するものではありません」→「保証しません」) でも印は増減し、架空の正しい書き換え 50 組のうち 44 組で要確認が出たため。今の一律の規則は正しい書き換えを戻しすぎる。読み比べで意味が変わっていれば戻す点は変わらないので、書き手の文を変える方向には働かない | `.agents/skills/meiseki/SKILL.md` Step 5、`.agents/skills/meiseki/scripts/meiseki-invariants.js` 冒頭、`examples/meaning/README.md` |
+| 未対応 | FYI | skill | 意味判定モデル (Jev) を使っても確度の強化 (「ことがある」→ 言い切り) で見逃しが集中したので、meiseki は確度の指摘だけはモデルの判定にかかわらず読み比べる。手順 7 で確度の読み比べを省けないことの裏付け。いま直す箇所は無い | `experiments/fidelity-benchmark/README.md`「組み込み方の方針」、`.agents/skills/meiseki/SKILL.md` Step 5 |
+| 未対応 | FYI | settings | プロジェクトに置く `.meiseki.json` では送り先と hook が npx に渡すパッケージを変えられず、ユーザー全体の設定か環境変数でだけ書ける (取り込んだ他人の repo の設定から送り先の差し替えや任意コードの実行を許さないため)。`ask` は確認手段の無い環境では deny と同じ動きになる。repo の設定と user の設定で何を許すかを分けるときの材料 | `examples/config/README.md`「ユーザー全体の設定でだけ書ける項目」、`README.md`「Jev 高速判定層」末尾 |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+README の 1 行注記が根拠で、リンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook | 完了前の検証を agent の申告ではなく `Stop` hook で行い、AI レビュー中の `file:line` 引用が実在する差分範囲を指すかを決定論的に確かめ、exit 2 と行範囲で終了前に直させる (BriefCheck)。このハーネスは Stop hook を持たないので当たらない。完了 gate を作るときの材料 | `README.md` Verification & CI Integration (BriefCheck)、`ac3d311` |
+| 未対応 | FYI | subagent / 運用 | 「Verified」はハーネス側が実装者と別のモデル・クリーンなファイルコピーで check を再実行したときだけ付け、高リスク作業は mutation 型で検知を確かめてから人の承認に回す (kwant)。このハーネスに検証役の subagent は無い。2026-11-19 の「誰が検証するか」の項と同じ型 | `README.md` Verification & CI Integration (kwant)、`8f37e24` |
+| 未対応 | FYI | 運用 | 記憶に「直した」「解決済み」を書くときは検証証拠が付くまで unverified とし、嗜好は必須制約のフラグと例外を持つ条件付きの形で書き、置き換わった事実は消さず obsolete と印を付ける (Evolving Profile)。auto-memory の運用材料。2026-11-26 の QuoteMem の項と併せて見る | `README.md` Memory & State (Evolving Profile)、`c70dbe0` |
+| 未対応 | FYI | settings / 運用 | 人の監督を 4 つの挿入点 (tool 実行前の承認・人が grader・出力前のレビュー・ハーネス変更のレビュー) のどこに置くかをループごとに決め、承認プロンプトには action・対象・可逆性・コストと「編集して承認」を出す。聞かなくてよい場面では聞かない | `README.md` Agent Loop (The Art of Loop Engineering、`957fac3`)・Human-in-the-Loop (Approval UX、`e123879`) |
+
+---
 ## 2026-11-29
 
 今回は取り込み候補なし。awesome-harness-engineering は Task Runners & Orchestration に Friday (約 20 の coding CLI を共有タスクボードで並走させ、利用上限に当たったタスクを途中経過ごと別 agent に移す desktop app) が 1 件入っただけで、利用上限での移し替えは既収載の Sno Station と同じ型。このハーネスは複数 CLI の並走基盤を持たないので当たらない。claude-code-best-practice は 11-28 の drift check が skills・commands・subagents とも表本体を動かさず (バッジ日付と changelog 追記、DEVELOPMENT WORKFLOWS の ★ 数 2 件のみ)、新しい事実が無い。前回までの未対応項目は下の節のとおり残っている。

@@ -1,7 +1,7 @@
 ---
 source: https://github.com/shanraisshan/claude-code-best-practice
-distilled_commit: 8baffc51d0f1d4721f81a8016e7bff68ea4661b5
-distilled_at: 2026-11-29
+distilled_commit: 86df46df9e5f3ce48bedc8efbbf438ec213bf4db
+distilled_at: 2026-11-30
 ---
 
 # claude-code-best-practice 蒸留版
