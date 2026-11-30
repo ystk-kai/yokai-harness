@@ -27,6 +27,11 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-01
+
+今回は取り込み候補なし。awesome-harness-engineering は Skills & MCP に Argo (metasearch・web/PDF 取得・証拠検証をまとめ、citation を保ったまま web payload の token を減らす MCP サーバ兼 CLI) と、Demo Harnesses に ZeroBurn (PreToolUse hook で冗長な test/lint 出力を絞り、ローカルの guard とレビューを cloud の監査役の前に置く) が入っただけで、どちらも README の 1 行注記が根拠で効果は未検証。claude-code-best-practice は commands 表に `/plugin-authoring` が入った (以前の INVALID 判定の反転。skills 側は同じ根拠で削除候補 ON HOLD のまま) ほか、バッジと changelog 追記・★ 数だけで、ハーネスを直す材料は無い。smarthr-design-system は Input コンポーネントの配置ガイドと依存更新だけで、ライティングガイドラインに変更は無い。前回までの未対応項目は下の節のとおり残っている。
+
+---
 ## 2026-11-30
 
 この実行でも Grep ツールと grep コマンドは使えず、照合は `~/.claude/settings.json` と `skills/ja-slop-review/SKILL.md` を Read で確かめた (Stop hook は無く、PreToolUse hook は commit・Codex 向けプロンプト・ファイル走査の 3 種の固定規則。検証役の subagent も無い)。内訳は RECOMMENDED 1 件・FYI 6 件。再蒸留の段で「中」と返った Stop hook・検証役の 2 件は、このハーネスに当たらないので FYI に落とした。claude-code-best-practice (ON HOLD の再掲・no-drift・workflows 表の ★ 数とステップ列の書き換えだけ) と nihongo (匿名化した文での意味照合スクリプトの修正と導入ページの UI 修正だけ) は候補なし。
