@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 9dee25840e3a9691615e908dc426b231bb5502cf
-distilled_at: 2026-12-01
+distilled_commit: b01a1e22c8a5d3f62436bc6a4e649457beaefa3d
+distilled_at: 2026-12-02
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -71,7 +71,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 | 操作を表す用語 | C/idiomatic-usage/action.mdx | 作る系・止める系・戻す系の使い分け、取り込み / 書き出し / 同期、UI 部品ごとの操作動詞 |
 | コンポーネントの呼び方 | C/idiomatic-usage/component.mdx | 画面・ドロップダウンリスト・検索フォーム・アイコンの呼称統一 |
 | SmartHR 固有の用語 | C/idiomatic-usage/usage.mdx | ホーム、マスターデータ、基本機能 / オプション機能、呼びかけの敬称、管理者の具体化など |
-| 類似語の使い分け | C/idiomatic-usage/other.mdx | デフォルト / プリセット、テンプレート / フォーマット、「場合」と「とき」の入れ子など |
+| 類似語の使い分け | C/idiomatic-usage/other.mdx | デフォルト / プリセット、テンプレート / フォーマット、「場合」と「とき」の入れ子、特定ブラウザ名を冠した呼称を避ける (動作環境の別ブラウザで使えないと誤解させないため) など |
 | UI テキスト全般 | C/ui-text/app-writing.mdx | 説明文・画面タイトル・ボタン・ダイアログ・移動の助詞・リンク・一覧・ページタイトル・複製名・Tooltip・監査ログ |
 | Button のライティング (コンポーネント側) | src/content/articles/products/components/button/index.mdx, src/content/articles/products/components/button/checklist.yaml | 終止形・サ変の「する」省略・助詞「を」・アクションの明示。checklist.yaml は AI スキルの合成元 |
 | ステータスラベル | C/ui-text/statuslabel.mdx | タスクの段階 (開始前 / 進行中 / 完了後 / 問題発生) ごとの語尾の型 |

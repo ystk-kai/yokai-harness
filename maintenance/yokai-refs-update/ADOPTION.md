@@ -27,6 +27,22 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-02
+
+この実行でも Grep ツールと grep コマンドは使えず、照合は `~/.claude/settings.json` を Read で確かめた (Stop hook と完了 gate は無い。PreToolUse hook はコミット・Codex 向けプロンプト・ファイル走査の 3 種だけで、規則遵守を見るレビュー役の subagent も無い)。内訳は FYI 4 件。再蒸留の段で RECOMMENDED と返った完了 gate・tool-call log レビューの 2 件は、このハーネスに当たらないので FYI に落とした。claude-code-best-practice (バッジ更新・ON HOLD の繰り越し・commands の `/help <command>` ON HOLD が解消されないまま記録から消えた) と smarthr-design-system (other.mdx に「ブラウザ拡張機能」の表記規則が 1 件増えた) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+README の 1 行注記が根拠で、リンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook | 完了 gate の check は、変更前のコードで失敗するものだけを有効と数え、別モデルに書かせ、判定は ready / not ready / unknown の 3 値にする。「テストを走らせたか」だけを見る hook は効果が無かったという (Apex verify)。このハーネスは Stop hook も完了 gate も持たないので当たらない。2026-11-30 の BriefCheck・kwant の項と同じ型 | `README.md` Verification & CI Integration (Apex verify)、`9880965` |
+| 未対応 | FYI | 運用 | 規則遵守の監視は transcript ではなく tool-call log で行う (違反の 26% は agent が実行した操作を顧客向けメッセージで否定していて transcript だけでは見えない)。同一モデルの compliance reviewer で違反が約 1/3 減る。ハーネスの効果はモデル依存で、検証の単位はモデルとハーネスの組 — モデルを替えたら再検証が要る。このハーネスに遵守レビュー役は無い | `README.md` Evals & Verification (arXiv 2611.06116)、`1f1740d` |
+| 未対応 | FYI | 運用 | 複数 agent で共有する記憶は、agent には提案だけさせて書き込みを review gate に通し、ファイルの新しさでなく明示的な有効期限を持たせ、記録が無ければ「no record」と答えさせる (One Brain, Many Agents)。2026-11-26 の QuoteMem、2026-11-30 の Evolving Profile の項と併せて見る | `README.md` Memory & State、`eeaaa9c` |
+| 未対応 | FYI | skill | agent 向け CLI は全コマンドに `--json`、読み取りは network に出ないローカル mirror、複数 call が要る問いに 1 回で答える compound command を持たせる (CLI Printing Press)。skill に同梱する scripts を設計するときの材料 | `README.md` Tool Design、`a601de0` |
+
+---
 ## 2026-12-01
 
 今回は取り込み候補なし。awesome-harness-engineering は Skills & MCP に Argo (metasearch・web/PDF 取得・証拠検証をまとめ、citation を保ったまま web payload の token を減らす MCP サーバ兼 CLI) と、Demo Harnesses に ZeroBurn (PreToolUse hook で冗長な test/lint 出力を絞り、ローカルの guard とレビューを cloud の監査役の前に置く) が入っただけで、どちらも README の 1 行注記が根拠で効果は未検証。claude-code-best-practice は commands 表に `/plugin-authoring` が入った (以前の INVALID 判定の反転。skills 側は同じ根拠で削除候補 ON HOLD のまま) ほか、バッジと changelog 追記・★ 数だけで、ハーネスを直す材料は無い。smarthr-design-system は Input コンポーネントの配置ガイドと依存更新だけで、ライティングガイドラインに変更は無い。前回までの未対応項目は下の節のとおり残っている。
