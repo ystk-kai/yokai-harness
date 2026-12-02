@@ -1,7 +1,7 @@
 ---
 source: https://github.com/voltagent/awesome-design-md
-distilled_commit: fcc70284932276d085f01ef9f83edde90b1258cb
-distilled_at: 2026-10-30
+distilled_commit: 2f5d1079d7401716c2fc6f49a7fa4e0974c28e61
+distilled_at: 2026-12-03
 ---
 
 # awesome-design-md 蒸留版
@@ -22,21 +22,21 @@ distilled_at: 2026-10-30
 
 3. **各サイトディレクトリで読む価値があるのは DESIGN.md だけ**: 同居する `README.md` は getdesign.md へのリンクだけのスタブ。ルート README が言及する `preview.html` / `preview-dark.html` はこの git リポジトリには存在しない (getdesign.md サイト側のみ)。ディレクトリは 84 個で、`design-md/slack/` だけ README 未掲載 (DESIGN.md のみ、README.md すら無い)。
 
-4. **DESIGN.md は二部構成だが、本文の章立ては 2 型ある**: 前半は YAML frontmatter (機械可読トークン: `version` / `name` / `description` / `colors` / `typography` / `rounded` / `spacing` / `components`。コンポーネント定義は `{colors.primary}` 形式のトークン参照)。後半の Markdown 本文は (a) 10 章型: Overview → Colors → Typography → Layout → Elevation & Depth → Shapes → Components → Do's and Don'ts → Responsive Behavior → Iteration Guide (例: design-md/stripe/DESIGN.md, design-md/linear.app/DESIGN.md) と、(b) Do's and Don'ts で終わる 8 章型 (Responsive Behavior と Iteration Guide の独立章が無い。全 84 件中 30 件超。c7c1bad で追加の 10 件はすべてこちら。例: design-md/oracle/DESIGN.md, design-md/sap/DESIGN.md)。8 章型でもレスポンシブ方針は Layout 節の中に書かれることがある (design-md/mydealz/DESIGN.md の "Responsive Strategy")。
+4. **DESIGN.md の形式は 3 型ある**: 大半は二部構成で、前半は YAML frontmatter (機械可読トークン: `version` / `name` / `description` / `colors` / `typography` / `rounded` / `spacing` / `components`。コンポーネント定義は `{colors.primary}` 形式のトークン参照)。後半の Markdown 本文は (a) 10 章型: Overview → Colors → Typography → Layout → Elevation & Depth → Shapes → Components → Do's and Don'ts → Responsive Behavior → Iteration Guide (例: design-md/stripe/DESIGN.md, design-md/linear.app/DESIGN.md) と、(b) Do's and Don'ts で終わる 8 章型 (Responsive Behavior と Iteration Guide の独立章が無い。全 84 件中 30 件超。c7c1bad で追加の 10 件はすべてこちら。例: design-md/oracle/DESIGN.md, design-md/sap/DESIGN.md)。8 章型でもレスポンシブ方針は Layout 節の中に書かれることがある (design-md/mydealz/DESIGN.md の "Responsive Strategy")。(c) frontmatter を持たない番号付き 9 章型: `# Design System Inspired by <Site>` で始まり、1. Visual Theme & Atmosphere → Color Palette & Roles → Typography Rules → Component Stylings → Layout Principles → Depth & Elevation → Do's and Don'ts → Responsive Behavior → 9. Agent Prompt Guide (Quick Color Reference・Example Component Prompts・Iteration Guide を内包)。README.md の "What's Inside Each DESIGN.md" 表が説明しているのはこの型だけ。例: design-md/tesla/DESIGN.md, design-md/sanity/DESIGN.md, design-md/theverge/DESIGN.md, design-md/lamborghini/DESIGN.md, design-md/mastercard/DESIGN.md, design-md/runwayml/DESIGN.md (全件数は未集計)。
 
 5. **行数は 125〜882 行と幅がある**: 大半は 450〜900 行。最短は design-md/kraken/DESIGN.md (125 行)、最長は design-md/dji/DESIGN.md (882 行)。新しい 8 章型は frontmatter が長く、本文開始 (Overview) が 230〜520 行目あたりまで下がる。
 
-6. **最速の要約は frontmatter の `description`**: 各ファイル冒頭の 1 段落にそのサイトのデザイン言語の核 (基調色・書体・アクセントの使い方) が凝縮されている。候補を絞ったら `head` で description だけ読み比べるのが効率的 (例: design-md/apple/DESIGN.md, design-md/oracle/DESIGN.md)。
+6. **最速の要約は frontmatter の `description`**: 各ファイル冒頭の 1 段落にそのサイトのデザイン言語の核 (基調色・書体・アクセントの使い方) が凝縮されている。候補を絞ったら `head` で description だけ読み比べるのが効率的 (例: design-md/apple/DESIGN.md, design-md/oracle/DESIGN.md)。frontmatter の無い 9 章型では、1 章末尾の "Key Characteristics" 箇条書きが同じ役を果たす (design-md/tesla/DESIGN.md)。
 
 7. **対象は主にマーケティングサイト/LP のデザイン言語**: 抽出元は home / pricing 等の公開ページで (design-md/stripe/DESIGN.md の Colors 節に "Source pages: home (`/`), `/payments`, `/pricing`" と明記)、components も `pricing-card` / `testimonial-card` / `cta-banner` などマーケ部品中心。ただし追加分には店舗・情報プロダクト寄りもある: dji は store product page を含み (design-md/dji/DESIGN.md "Source pages")、mydealz は "this is an information product, not a marketing page" と明言する高密度フィード (design-md/mydealz/DESIGN.md)。アプリのダッシュボード UI そのものの仕様集ではない点は変わらない。
 
-8. **ガードレールは Do's and Don'ts (全ファイル共通) と Iteration Guide (10 章型のみ)**: 生成時の逸脱防止 (「アクセント色を増やすな」「影を足すな」「角丸を混ぜるな」等) が Do's and Don'ts に、反復修正の手順 (1 コンポーネントずつ・トークン名で参照・`npx @google/design.md lint DESIGN.md`) が Iteration Guide にある (design-md/stripe/DESIGN.md 末尾)。8 章型の Do's and Don'ts もトークン参照で具体的に書かれている (design-md/oracle/DESIGN.md: "one 40 × 4px gold bar is the whole ornament budget")。
+8. **ガードレールは Do's and Don'ts (全ファイル共通) と Iteration Guide (10 章型と 9 章型)**: 生成時の逸脱防止 (「アクセント色を増やすな」「影を足すな」「角丸を混ぜるな」等) が Do's and Don'ts に、反復修正の手順 (1 コンポーネントずつ・トークン名で参照・`npx @google/design.md lint DESIGN.md`) が Iteration Guide にある (design-md/stripe/DESIGN.md 末尾)。9 章型の Iteration Guide は Agent Prompt Guide 内の小節で、lint 手順は無く「1 コンポーネントずつ・色名と hex で参照」の型 (design-md/tesla/DESIGN.md)。8 章型の Do's and Don'ts もトークン参照で具体的に書かれている (design-md/oracle/DESIGN.md: "one 40 × 4px gold bar is the whole ornament budget")。
 
 9. **プロプライエタリフォントには代替指定がある**: 多くのサイトが独自書体 (Sohne, Linear Display, SoDoSans, 72 Brand Variable, arcadia 等) を使うため、Typography に "Note on Font Substitutes" 節があり、利用可能な代替と「どの性質を落とすと壊れるか」が示される (design-md/stripe/DESIGN.md, design-md/sap/DESIGN.md — 350 weight が load-bearing なので sub-400 の可変軸を持つ代替が要る、と明記)。
 
-10. **frontmatter の `name` は 3 系統、本文に商標回避の変名が混ざる**: `<Site>-design-analysis` (多数)、`<変名>-Inspired-design-analysis` (例: "Stripi"、"Slacc"、"Supabaze")、`<Site> Analysis` (c7c1bad 追加分)。変名系は本文でも変名を使う (design-md/stripe/DESIGN.md の "Stripi's design language")。サイト名で grep するときは変名も考慮する。
+10. **frontmatter の `name` は主に 3 系統、本文に商標回避の変名が混ざる**: `<Site>-design-analysis` (多数)、`<変名>-Inspired-design-analysis` (例: "Stripi"、"Slacc"、"Supabaze"、"Shopifi")、`<Site> Analysis` (c7c1bad 追加分)。例外に "Dell 1996 Inspired" (design-md/dell-1996/DESIGN.md) があり、9 章型は `name` 自体を持たない。変名系は本文でも変名を使う (design-md/stripe/DESIGN.md の "Stripi's design language")。サイト名で grep するときは変名も考慮する。
 
-11. **README のカテゴリは 10 系統 (ドメイン軸)**: AI & LLM Platforms / Developer Tools & IDEs / Backend, Database & DevOps / Productivity & SaaS / Design & Creative Tools / Fintech & Crypto / E-commerce & Retail / Media & Consumer Tech / Automotive / Retro Web。各エントリに一行のスタイル説明が付くので、README.md の Collection 節が実質の索引 (README.md)。
+11. **README のカテゴリは 10 系統 (ドメイン軸)**: AI & LLM Platforms / Developer Tools & IDEs / Backend, Database & DevOps / Productivity & SaaS / Design & Creative Tools / Fintech & Crypto / E-commerce & Retail / Media & Consumer Tech / Automotive / Retro Web。各エントリに一行のスタイル説明が付くので、README.md の Collection 節が実質の索引 (README.md)。掲載は 83 エントリで、バッジの "DESIGN.md count" は 84 (未掲載の slack を含む数と一致)。
 
 ## 系統別索引
 
@@ -56,13 +56,14 @@ README のカテゴリは業種軸なので、選定にはスタイル軸で引�
 | フィンテック/信頼感 | design-md/coinbase/, design-md/mastercard/, design-md/wise/, design-md/revolut/, design-md/mercury/, design-md/nerdwallet/ | 信頼を演出するクリーンな配色 (青・緑) または精緻なダーク。mercury は ink-violet の夜と near-white の昼を 1 色の indigo pill でつなぎ、本文 360 の軽い weight。nerdwallet は deep spruce green+mint の階調、ほぼ直角の角・影なしで比較表が主役 | 金融・決済系、比較サイト、コンプライアンス感が必要なサービス |
 | レトロ Web | design-md/dell-1996/, design-md/nintendo-2001/ | 90 年代〜Y2K の意匠を本気で再現。nintendo-2001 は「brushed-periwinkle の console chrome」 | 意図的なヴィンテージ UI、遊び心のある特設ページ |
 
-**選定手順の目安**: (1) 作りたい UI の雰囲気から上表で系統を決める → (2) README.md の Collection 節の一行説明で候補を 2〜3 に絞る → (3) 各候補の frontmatter `description` を読み比べて決定 → (4) 選んだ DESIGN.md をプロジェクトルートにコピーし、生成時は Do's and Don'ts を制約として明示する。8 章型を選んだ場合はブレークポイント指示と反復手順が薄いので、Layout 節を確認し、不足分は生成側で補う。
+**選定手順の目安**: (1) 作りたい UI の雰囲気から上表で系統を決める → (2) README.md の Collection 節の一行説明で候補を 2〜3 に絞る → (3) 各候補の frontmatter `description` (9 章型なら Key Characteristics) を読み比べて決定 → (4) 選んだ DESIGN.md をプロジェクトルートにコピーし、生成時は Do's and Don'ts を制約として明示する。8 章型を選んだ場合はブレークポイント指示と反復手順が薄いので、Layout 節を確認し、不足分は生成側で補う。
 
 ## 蒸留の範囲外
 
 - **各ファイルの具体的トークン値** (hex 全量、typography 階層の px/weight/tracking、spacing スケール): 原典 frontmatter (`colors:` / `typography:` / `spacing:` ブロック) を直接読む。
 - **コンポーネント別の詳細スタイルと状態** (hover/pressed/focused、signature components): 原典本文の Components 節と frontmatter の `components:`。
-- **ブレークポイントとレスポンシブ戦略の詳細**: 10 章型は Responsive Behavior 節 (Breakpoints 表・Touch Targets・Collapsing Strategy)、8 章型は Layout 節内の記述。
+- **ブレークポイントとレスポンシブ戦略の詳細**: 10 章型・9 章型は Responsive Behavior 節 (Breakpoints 表・Touch Targets・Collapsing Strategy)、8 章型は Layout 節内の記述。
+- **生成用の例示プロンプト**: 9 章型の Agent Prompt Guide 節 (Example Component Prompts)。
 - **プレビュー画像・ダークモード見本**: リポジトリには無い。getdesign.md の各サイトページを見る。
 - **Stitch DESIGN.md 仕様そのもの**: https://stitch.withgoogle.com/docs/design-md/specification/ (README.md からリンク)。
 - **貢献手順**: CONTRIBUTING.md (PR 前に issue を立てる規約など)。
