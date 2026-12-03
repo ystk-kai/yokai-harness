@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 820e28a59237b797bde1eb98aa1de90acf693b29
-distilled_at: 2026-12-03
+distilled_commit: 7fe4984beced539784b4263faa07257c59cc6db0
+distilled_at: 2026-12-04
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -110,7 +110,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 - **規則ごとの具体的な推奨 / 非推奨の語、OK / NG 例文、エラーメッセージの文型テンプレート全文**: ライセンス指定が無いため転載しない。C/idiomatic-usage/ichiran.mdx を起点に該当ページを直接読む。
 - **ヘルプページのタイプ別ライティングパターンの具体文型**: C/help-center/overview.mdx・step-by-step.mdx 末尾と faq.mdx の単一記事構成内 (52 行目付近) にある「ライティングパターン」節。basic-rule.mdx の「具体的な書き方のヒント」(63 行目以降) も原典で読む。basic-rule.mdx 末尾 (343 行目以降) はタイプ別ページへのリンク集で、パターン本体は各タイプのページにある。
-- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7 で 1 ファイル構成のパターンも `<slug>/index.mdx` 形式に揃えられたので、`<slug>.mdx` で探すと見つからない。
+- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。
 - **design-review スキルの手順詳細** (対象の決め方、`--fix` / `--no-existing`、サブエージェントの雛形 references/reviewer-prompt.md、指摘のまとめ方): コードレビューの手順でライティングの規則ではないので要点だけに留めた。plugins/smarthr-design-system/skills/design-review/ を直接読む。
 - **textlint-rule-preset-smarthr の個別ルール内容**: 別 repo (原典外)。この repo で分かるのはバージョン指定と無効化したルール名だけ (.textlintrc)。
 - **多言語 (英語ほか) の表記規則**: 対象ディレクトリ内にあるのは断片のみ — 日付形式の言語別一覧 (C/idiomatic-usage/count.mdx)、全文英語・翻訳結果での半角括弧 (C/idiomatic-usage/symbol.mdx)、「母国語」ではなく「得意な言語」(C/idiomatic-usage/other.mdx)、多言語化ページのレビュー (C/help-center/review.mdx)。翻訳文の書き方を体系的に定めたページは無い。

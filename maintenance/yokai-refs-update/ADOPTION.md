@@ -27,6 +27,29 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-04
+
+この実行でも Grep ツールと grep コマンドは使えず、照合は `skills/ui-design/SKILL.md` と `design-md/anthropic/DESIGN.md` の冒頭を Read で確かめた (SKILL.md の 33・46 行目に「74 件」、19 行目に「1 ファイル 450〜750 行」がある。anthropic の frontmatter に `analyzedBy` / `license` と「コピー時に残せ」のコメントがある)。内訳は RECOMMENDED 2 件・FYI 2 件。再蒸留の段で「低」と返った punchtape の 1 件は、このハーネスが Stop hook も完了 gate も持たないので FYI にした。claude-code-best-practice (commands 表に `/access` 追加、`/mcp`・`/desktop`・`/focus` の説明更新、drift ログ・バッジ・anchor 訂正だけ) と smarthr-design-system (ページレイアウトの基準追記・実装例差し替え・デザイントークンページの `<slug>/index.mdx` への移動で、ライティングガイドラインに変更なし) は候補なし。
+
+### 再蒸留 (awesome-design-md) から
+
+`dd50aa8` (#482)。DESIGN.md が 84 件から 134 件に増え、README に Enterprise & Consulting 系統が新設された。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | RECOMMENDED | skill | `skills/ui-design/SKILL.md` の件数が古い。参照リポジトリ表 (33 行目) と判断の優先順位 (46 行目) が「74 件」のまま (前回蒸留時点でも 84 件、今回 134 件)。19 行目の「1 ファイル 450〜750 行」も蒸留版の 125〜882 行と合わない。件数は変わり続けるので、SKILL.md からは数字を外して蒸留版に寄せる方が腐りにくい | `README.md` のバッジ (DESIGN.md count 134)、蒸留版「まず押さえる」5・12 |
+| 未対応 | RECOMMENDED | skill | 追加分の DESIGN.md は frontmatter に `analyzedBy: getdesign.md` と `license: "getdesign.md License — …"` を持ち、コメントで「コピー・共有時にこの行を残せ」と求める。リポジトリ全体は MIT だがファイル単位で別ライセンスを名乗る。`ui-design/SKILL.md` の「プロジェクトルートに置いて生成の制約にする」(33 行目) と「雛形はあくまで出発点」(59 行目) には、この行の保持もライセンス条件の確認も書かれていない | `design-md/anthropic/DESIGN.md` 2〜6 行目、`design-md/planetscale/DESIGN.md` 冒頭、`LICENSE` |
+| 未対応 | FYI | skill | 追加分の一部は `ex-*` コンポーネントで、app shell row・data table・modal・toast・empty state など 10 種の SaaS UI パターンをそのサイトのトークンで組んだ例示を持つ。業務 UI への手がかりにはなるが、原典自身が illustrative と断っているので `ui-design/SKILL.md` 60 行目「ダッシュボードや業務 UI にそのまま適用しない」は変えなくてよい | `design-md/deloitte/DESIGN.md` Examples (illustrative) 節 |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+README の 1 行注記が根拠で、リンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook / 運用 | 完了の判定を agent が書き込める記録 (状態ファイル・journal) だけで済ませず、宣言済みの check を gate 側で再実行してから完了にする (punchtape: agent の外の状態機械が check を走らせ、全部通ったときだけ checksum 付きで封印し、`--verify` で再検査)。このハーネスは Stop hook も完了 gate も持たないので当たらない。2026-12-02 の Apex verify の項と同じ型 | `README.md` Verification & CI Integration (punchtape)、`389066c` |
+
+---
 ## 2026-12-03
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` (`model` の指定なし・Slack 連携の設定なし)、`~/.claude/CLAUDE.md`、`maintenance/yokai-refs-update/DISTILLING.md` の再蒸留プロンプト雛形を Read で確かめた。内訳は RECOMMENDED 1 件・FYI 10 件。再蒸留の段で RECOMMENDED と返った Fable 5.2 の挙動 3 件と「should でなく must」の 1 件は、前者はセッションの既定モデルが Fable 5.2 ではなく、後者は skills の SKILL.md を全文照合できていないので FYI に落とした。smarthr-design-system (design-patterns/ の実装例差し替えと依存更新) と awesome-design-md (README 更新。蒸留版側の「全件 frontmatter 付き」という誤記は蒸留版内で直した) は候補なし。
