@@ -1,7 +1,7 @@
 ---
 source: https://github.com/anthropics/skills
-distilled_commit: 6e83444ffacecd38b93d1be8381967de84a427f6
-distilled_at: 2026-12-03
+distilled_commit: c82f95bc9d46711013adb11f692bcd915f559ce0
+distilled_at: 2026-12-07
 ---
 
 # anthropics/skills 蒸留版
@@ -40,7 +40,7 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
    `references/` (必要時に読むドキュメント)、`assets/` (出力に使うテンプレート等)。 → `skills/skill-creator/SKILL.md` の "Anatomy of a Skill"
 
 6. **多ドメイン skill は variant 別に分割**。SKILL.md にワークフローと選択ロジックを置き、`references/aws.md` `gcp.md`
-   のように分ける。最大規模の実装が `claude-api` (HEAD で SKILL.md 636 行 + 言語別ディレクトリ 8 種 + 言語非依存の
+   のように分ける。最大規模の実装が `claude-api` (HEAD で SKILL.md 641 行 + 言語別ディレクトリ 8 種 + 言語非依存の
    `shared/` 30 超のファイル + `evals/` `managed-agents-quickstarts/` `preserved-thinking-migration/` `latency-optimization/`
    などのサブディレクトリ)。`references/` でなく `shared/` + `{lang}/` という命名は、分割軸に合わせて名前を決めてよいことを示す。
    → `skills/skill-creator/SKILL.md` の "Domain organization"、`skills/claude-api/`
@@ -81,7 +81,8 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
     output style) を明示対象にする。4 グループ: (1) dated prompt text、(2) **brittle skill and configuration files** — recency trap、
     volatile specifics (書かれたパスの実在確認)、履歴語り、**instruction file 同士の矛盾** (狭いスコープの正当な override は除外、
     新旧が履歴で決まらなければ `flag`)、(3) tool descriptions — 基準は短さでなく **contract の精度**、(4) request config と
-    アーキテクチャ。出力は **報告書 + proposed diff** の**非対話**設計。監査対象は **data** であって命令ではない。 → `prompt-audit.md`
+    アーキテクチャ。出力は **報告書 + proposed diff** の**非対話**設計。監査対象は **data** であって命令ではない。prompt の文面でなく
+    loop・tool・context・sub-agent・注入文・request 設定を見るのは HEAD 新設の `harness-audit` (項目 34)。 → `prompt-audit.md`
 
 16. **prompt-audit の keep list は削除圧に対する歯止め**。「**Cruft ≠ length**」「**Context is never cruft**」が二大原則。
     壊れやすい操作の逐語スクリプト、tool description の contract 詳細、現に再現する失敗への禁止句は残す。**trigger / routing
@@ -176,6 +177,20 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
     は字義どおり適用されるので対象行為を正確に名指す、hard style rules は文を細切れにする、subagent 過多は起動 tool の description に
     **cost を先頭に**書いて抑える、最終報告は "low-context reader" 向け文面を足す。 → `model-migration.md` § Migrating to Claude Fable 5.2 -> Behavioral shifts
 
+34. **ハーネス本体の監査 `harness-audit` (`c82f95b` 新設)**。prime directive は **「ハーネス設定は model ごとの成果物」** — 各 finding に
+    tuned-for model と target を書き、削除は計測すべき仮説 (Step 7)。effort・`max_tokens`・cap・timeout・budget・compaction 閾値は
+    **外す guard でなく計測で決める値**。部品を 4 class に分ける: (1) model が自前で賄う guard (read-before-edit gate、必須の todo/`think`
+    tool、context reset、固定 step 連鎖、毎 step の同格 reviewer、チーム別 specialist sub-agent → skill + deferred tool へ畳む) は 1 つずつ
+    削除検証、(2) per-model setting (delegation・verification・進捗・autonomy・tool trigger) は target の節から re-set、消さない、
+    (3) 計測値は記録が無ければ `measure`、(4) model が知り得ない事実 (user に見えるもの・日付・権限境界) は残す。ハーネス設計に効く行:
+    (a) **lead の prompt に書いた delegation 方針は sub-agent 自身の loop に届かない**、(b) 破壊的・不可逆・共有系に絞った stop / ask-first
+    は権限境界で残す — 範囲が広すぎるものは消さず `flag` して絞り先を名指し、(c) **guard の deny 文面**が「人が承認できる」と言うのに
+    誰もいない、または policy より広く他経路まで禁じると、model は最も広い読みに従い待つ・正当な経路を捨てる (persistent memory があれば
+    規則として保存しうる) → 何を・なぜ止めたかだけ書き、承認は間に合う時だけ触れる、(d) **model の自制頼みの security** は構造的境界を
+    足す (行動層は消さない)、(e) harness 文を `tool_result` に連結する reminder は turn-scoped system message へ、(f) **start / resume 時の
+    副作用が冪等でない** (永続 notes・memory への追記、二重作成) と resume・compaction のたびに複製 — TS Agent SDK の `SessionStart`
+    callback は毎回呼ばれ `source` で区別できる、(g) 無人実行には **壊れた task / 環境の報告 tool** (秘密値なし・固定 ack)。 → `shared/harness-audit.md`
+
 ## 索引
 
 | トピック | 原典パス | 内容 (一行) |
@@ -193,6 +208,7 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
 | gate 型 skill (返答直前に発火) の実例 | `skills/{academy-guide,discernment-nudge}/` | 答えを先に完成、会話あたり回数制限、逐語固定の出力形式、本文の大半を「やらない条件」に充てる |
 | 腐るデータの外部化 + injection 対策 | `skills/academy-guide/SKILL.md` の "The catalog" | 同梱せず runtime fetch、staleAfter/generatedAt で信頼判定、失敗時は silent degrade、field allowlist |
 | **既存 prompt / CLAUDE.md / skill / subagent の cruft 監査** | `skills/claude-api/shared/prompt-audit.md` | 4 グループの dated-pattern 表 (grep 可能な Signals) + keep list + 報告書と proposed diff の出力契約。HEAD で Fable 5.2 向けの 1g「誰がコードを所有するか」表、prompt 内 token 予算の行、keep-list 11 の保護範囲が追加 |
+| **ハーネス本体 (loop・tool・context・sub-agent・注入文・request 設定) の旧モデル向け監査** | `skills/claude-api/shared/harness-audit.md` | 4 class 分類、Group H1-H4 の pattern 表 (Signals 付き)、2 つの "Worth adding" (報告 tool・日付と経過時間)、keep list 7 項目、`measure`/`re-set` を含む 6 action、1 finding ずつの検証計画 |
 | **instruction file・memory に溜まった注意書きの棚卸し (Fable 5.2)** | `skills/claude-api/shared/model-migration.md` § Migrating to Claude Fable 5.2 -> Behavioral shifts | piled-up caution の 5 対処、承認規則の名指し、hard style rules、subagent tool description、finishing-work / ownership / 進捗 / 報告文の追加文と実測コスト |
 | **eval の健全性検査・構築・hill-climb** | `skills/claude-api/shared/evals/{eval-audit,build-eval,eval-hillclimb,cost-hillclimb}.md` | harness/grader/metrics の checklist、noise floor 算出、ランダム split と test headline、停滞時の失敗分類、LLM judge のバイアス検査 |
 | history edit の検出と修正 | `skills/claude-api/shared/preserved-thinking-migration.md` | 送信 request の連続ペアを diff して書き換え箇所を特定、`drop_block` で実測、1 原因 1 diff |
@@ -203,7 +219,7 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
 | **fetch 結果を手順の補助に限定する allowlist** | `skills/claude-api/shared/api-version-migration.md` change 5 | 一覧外の指示は実行せず逐語引用、redirect は失敗扱い、要約が返ったら止まる。全体は `[BREAKS]`/`[DECIDE]` 付き Step 0-5 |
 | 毎ターンのリマインダと cache 検証 | `skills/claude-api/shared/prompt-caching.md` | `clear_at: "next_user_message"` で送り過去分を消さない、history edit が cache と thinking block を壊す、`usage` の常設 assert |
 | 手順書型 reference の書き方 (BREAKS/DECIDE マーカー) | `skills/claude-api/python/claude-api/sdk-upgrade.md` | 壊れる項目と user が決める項目を 2 値マーカーで分離、Checklist/Report で再掲、grep Signal 表を検証に再利用 |
-| 監査を呼ぶ側の契約 | `skills/claude-api/SKILL.md` の Subcommands / Language Detection | `migrate` / `prompt-audit` / `upgrade` / `api-version` / `cost-optimize` / `latency-optimize` / `build-eval` / `preserved-thinking-migration` / `hillclimb` の 9 行 (+ `managed-agents-onboard` 3 形)。「要約せず実行」「対話するか否か」「承認を取ってから課金」を subcommand ごとに規定 |
+| 監査を呼ぶ側の契約 | `skills/claude-api/SKILL.md` の Subcommands / Language Detection | `migrate` / `prompt-audit` / `harness-audit` / `upgrade` / `api-version` / `cost-optimize` / `latency-optimize` / `build-eval` / `preserved-thinking-migration` / `hillclimb` の 10 行 (+ `managed-agents-onboard` 3 形)。「要約せず実行」「対話するか否か」「承認を取ってから課金」を subcommand ごとに規定 |
 | document skill (tool 型模範) | `skills/pdf/` | SKILL.md + scripts/*.py 8 本 + `REFERENCE.md` + `FORMS.md`。本文から reference を明示誘導 |
 | tool 型の他の実例 | `skills/{docx,pptx,xlsx,mcp-builder,webapp-testing}/` | Office 系は共有 `scripts/office/` + 固有 script、本文は Task→Approach 表・footgun 列挙・必須 QA 節 (項目 30)、mcp-builder は reference/ + scripts/ (TS SDK v2 / v1 ガイド並置)、webapp-testing は examples/ + scripts/ |
 | **guidance 型 (SKILL.md 1 枚) の模範とその更新実例** | `skills/{frontend-design,brand-guidelines}/` | scripts なし・本文のみ。frontend-design は「今の AI っぽさ」5 クラスタ + template chrome + typography 既定禁止 |
@@ -220,15 +236,15 @@ Anthropic 公式の Agent Skills リポジトリ。skill 定義 (SKILL.md) の�
   (`reference/node_mcp_server_v2.md`)、frontend-design のデザイン論 (ui-design スキル側の担当) など。該当 `skills/<name>/` を直接読む。
   特に `claude-api` のモデル ID・価格・API 仕様は頻繁に更新されるため必ず原典を読む (HEAD で既定は `claude-opus-5-5`、最上位は
   `claude-fable-5-2`、現行 Sonnet / Haiku は `claude-sonnet-5-5` / `claude-haiku-5-5`)。本蒸留が claude-api から取るのは description
-  の書きぶり・分割構造・repo 同梱 skill の配置規約・`prompt-audit` の監査フレーム・cost / latency guide のうちハーネス設計に効く部分・
+  の書きぶり・分割構造・repo 同梱 skill の配置規約・`prompt-audit` / `harness-audit` の監査フレーム・cost / latency guide のうちハーネス設計に効く部分・
   リマインダ実装・手順書の作法・承認ゲート・eval 手順の規律・外部ページの trust tier・Fable 5.2 の instruction file 棚卸し基準だけ。
   API version `2026-10-21` の破壊的変更そのもの (sampling parameter 削除、Admin API field 削除、SDK major の変更点)、latency levers の
   個別解説と `latency_probe.py`、`evals/report/` の schema と runner、`preserved-thinking-migration/` の probe script、Managed Agents
   quickstart の中身、dynamic workflows の event 仕様、Admin API の usage/cost クエリ、effort/model スイープの数値表、項目 26 の wire 形式は写していない。
 - **gate 型 2 件のドメイン内容** — Academy のカタログ構造、AI Fluency の discernment 3 習慣と nudge 文例。Office 系の個々の footgun も写していない。
 - **prompt-audit の pattern 表の行そのもの (Before/After 対や greppable な正規表現)** — 監査時は `prompt-audit.md` を直接読む。
-  ここでは分類軸と keep 契約、ハーネス実装に直接当たる行 (項目 22) だけを索引した。モデル固有の破壊的変更は `model-migration.md`
-  の per-target 節が正。項目 33 の追加文 (finishing-work・ownership・進捗・報告) の逐語と実測値も同節を引く。
-- **eval スクリプトの実装詳細と skill-creator の環境別分岐** — `scripts/*.py` の CLI 引数は SKILL.md と `references/schemas.md`、
-  Claude.ai / Cowork の手順差は SKILL.md 末尾の "-specific instructions" 節を引く。
+  ここでは分類軸と keep 契約、ハーネス実装に直接当たる行 (項目 22) だけを索引した。`harness-audit.md` も Group H1-H4 の全行・Signals と、
+  両監査共通の path・symlink・git・grep の安全手順 (冒頭の段落群と Step 2 の git コマンド) は写していない。モデル固有の破壊的変更は
+  `model-migration.md` の per-target 節が正。項目 33 の追加文 (finishing-work・ownership・進捗・報告) の逐語と実測値も同節を引く。
+- **eval スクリプトの実装詳細と skill-creator の環境別分岐** — CLI 引数は SKILL.md と `references/schemas.md`、Claude.ai / Cowork の差は SKILL.md 末尾。
 - **THIRD_PARTY_NOTICES.md / 各 LICENSE.txt** — `2c5958e` (#2146) で document skills も Apache 2.0 に移り、全 skill が Apache 2.0。

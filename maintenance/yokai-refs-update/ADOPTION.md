@@ -27,6 +27,43 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-07
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで SessionStart hook なし)、`~/.claude/hooks/fs-scan-guard.py` と `commit-guard.sh` の拒否文面、`~/.claude/agents/reviewer.md` (`model` 指定なし)、`maintenance/yokai-refs-update/DISTILLING.md` の再蒸留プロンプト雛形を Read で確かめた。内訳は RECOMMENDED 1 件・FYI 10 件。再蒸留の段で RECOMMENDED と返った 6 件のうち 5 件は、当たり先が無いか既に原典の型に沿っているので FYI に落とした。smarthr-design-system (依存更新・サイト検索 UI のマークアップ修正・SegmentedControl 例と FloatArea / Input の checklist 修正で、ライティング規則に変更なし) は候補なし。
+
+### 再蒸留 (skills) から
+
+`c82f95b` (#2335)。claude-api skill に subcommand `harness-audit` と `shared/harness-audit.md` が入った。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | RECOMMENDED | skill / 運用 | lead の prompt に書いた規則は sub-agent の loop に届かない。`DISTILLING.md` の再蒸留プロンプト雛形 (89〜110 行) には実行制約 (使えるコマンド・1 回 1 コマンド・検索は Grep / Read) を書き写す枠が無く、無人の定時実行では起動プロンプト側が毎回補っている。雛形に「実行制約」の差し込み欄を設けると、起動プロンプトから落ちたときに子が確認待ちで止まる事故を防げる | `skills/claude-api/shared/harness-audit.md` Group H2 Delegation、冒頭段落 (Step 0 の直前) |
+| 未対応 | FYI | hook | guard の拒否文面は「何を・なぜ止めたか」だけにし、代替経路は policy が許すものだけを名指しし、承認は応じる人がいる場合だけ書く (広く読める文面は model が最も広く解釈し、memory に規則として保存しうる)。`fs-scan-guard.py` (HINT) と `commit-guard.sh` の 3 ガードの文面は既にこの型で、承認への言及もないので当たらない | `harness-audit.md` Group H3 |
+| 未対応 | FYI | hook | start / resume 時の副作用 (永続ファイルへの追記、セッションに 1 つの branch・issue の作成、テキストの再注入) が冪等でないと resume や compaction のたびに繰り返される。原典が名指しするのは TS Agent SDK の `SessionStart` callback だけ。このハーネスは SessionStart hook を持たないので当たらない | `harness-audit.md` Group H4 最終行 |
+| 未対応 | FYI | CLAUDE.md / hook | stop / ask-first の規則は破壊的・不可逆・権限・共有系に絞り、それより広いもの ("ask before touching any configuration" の類) は対象を名指しして狭める。`~/.claude/CLAUDE.md` にこの型の広い規則は見当たらない | `harness-audit.md` Group H2 Autonomy |
+| 未対応 | FYI | 運用 | 無人実行 (eval・batch・background) では、task や環境が壊れていると判断したときに報告する tool を 1 つ持たせ、固定の ack を返す型が推奨されている。この定時の refs-update が許可外の操作で止まって失敗する件の設計材料 | `harness-audit.md` "Worth adding - a way for the agent to report a broken task or environment" |
+| 未対応 | FYI | 運用 | ハーネス監査が `/claude-api harness-audit` として用意された (prompt の文面を見る prompt-audit とは別)。ハーネス設定はモデルごとの成果物で、削除は計測すべき仮説とし "Re-audit at every model release"。モデル更新時の棚卸し手順の候補 | `skills/claude-api/SKILL.md` Subcommands、`harness-audit.md` Step 7 |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`389066c..d1d59d6`。README の 1 行注記が根拠で、リンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | subagent | 検証役は実装役と別のモデルにし、「証明できた finding だけを残す」を合格条件にする (Shopify の脆弱性探索ハーネスでは、frontier モデルの候補 30 件以上が別モデル verifier の検証ですべて格下げ・却下された)。環境側の `reviewer` subagent は `model` 指定がなく親と同じモデルで動くが、根拠が README 注記だけでセキュリティ探索に固有の事例なので FYI に留める | `README.md` Production Infrastructure & Operations (bda7912) |
+| 未対応 | FYI | hook | tool 出力を圧縮する仕組みを入れるなら、作業役の読む出力だけを短くし reviewer には全文を読ませる (Bello)。このハーネスは出力圧縮の hook を持たないので当たらない | `README.md` Demo Harnesses (55dadc0) |
+| 未対応 | FYI | 運用 | コストの見直しはモデル選びより先にハーネス構成 (tool 出力圧縮・context の掃除・phase 要約・call batching) で扱う。Agency は同じモデル・同じタスクで構成間 2.6 倍のコスト差、精度 0.97 倍のままコスト最大 35% 減を報告 | `README.md` Production Infrastructure & Operations (d1d59d6) |
+| 未対応 | FYI | MCP | 記憶検索の MCP / skill は確信度スコア 1 つでなく「該当なし (`corpus_missing`)」と「欠けた語 (`missing_terms`)」を別フィールドで返し、回答を控えるかはハーネス側で決める型 (Brain4Agent) | `README.md` Memory & State (0830838) |
+
+### 再蒸留 (claude-code-best-practice) から
+
+`4fdd99e..5c10400`。大半はバッジ更新と drift-check の no-drift 記録。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | v2.1.337 で実行中の skill を background に回せるようになり、`background: false` の skill は会話内に留まる。skills run は「挙動変更で新フィールドではない」、concepts run は「frontmatter added」と原典内で食い違い、表も未更新なので手を動かす対象ではない | `changelog/best-practice/claude-skills/changelog.md` (2026-12-05)、`changelog/best-practice/concepts/changelog.md` (2026-12-05 #5・#8) |
+
+---
 ## 2026-12-04
 
 この実行でも Grep ツールと grep コマンドは使えず、照合は `skills/ui-design/SKILL.md` と `design-md/anthropic/DESIGN.md` の冒頭を Read で確かめた (SKILL.md の 33・46 行目に「74 件」、19 行目に「1 ファイル 450〜750 行」がある。anthropic の frontmatter に `analyzedBy` / `license` と「コピー時に残せ」のコメントがある)。内訳は RECOMMENDED 2 件・FYI 2 件。再蒸留の段で「低」と返った punchtape の 1 件は、このハーネスが Stop hook も完了 gate も持たないので FYI にした。claude-code-best-practice (commands 表に `/access` 追加、`/mcp`・`/desktop`・`/focus` の説明更新、drift ログ・バッジ・anchor 訂正だけ) と smarthr-design-system (ページレイアウトの基準追記・実装例差し替え・デザイントークンページの `<slug>/index.mdx` への移動で、ライティングガイドラインに変更なし) は候補なし。
