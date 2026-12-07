@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 98409762713e1f62d1e8c0c47e9a2747d9d99f7b
-distilled_at: 2026-12-07
+distilled_commit: 77908f661121385d8439b11a1684108fca0d4442
+distilled_at: 2026-12-08
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -51,7 +51,9 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 15. **textlint との関係は「この repo 自身の MDX を lint している」まで**。ガイドライン本文は textlint-rule-preset-smarthr に言及していない。repo の `package.json` が `textlint-rule-preset-smarthr` (^1.38.3) と `textlint-rule-prh` を devDependency に持ち、`.textlintrc` で preset の一部ルール (句点混在・文長・全角半角間スペース・括弧周りスペース) を無効化し、`dict/prh-books.yml` (蒸留時点では中身はコメントアウトのみ) を読む。ガイドライン本文中の NG 例は `{/* textlint-disable */}` コメントで lint から除外している。各ガイドライン規則と preset のルールの対応表は原典に無い (AGENTS.md, package.json, .textlintrc)。
 
-16. **配布 AI プラグインの design-review はライティングガイドラインを直接は読まない**。`plugins/smarthr-design-system/` の design-review スキルは `.tsx` / `.jsx` の差分を component-guidelines と design-pattern-guidelines の 2 観点で並列レビューするもので、入力に contents/ は含まれない。UI 文言の規則が効くのは、コンポーネントの checklist.yaml に写された分 (Button のライティング節など) だけ。出力の言い回しは「違反」「NG」「必須」を避け「ガイドラインでは〜とされている」型に揃える (plugins/smarthr-design-system/skills/design-review/SKILL.md, AGENTS.md)。
+16. **配布 AI プラグインの design-review はライティングガイドラインを直接は読まない**。`plugins/smarthr-design-system/` の design-review スキルは `.tsx` / `.jsx` の差分を component-guidelines と design-pattern-guidelines の 2 観点で並列レビューするもので、入力に contents/ は含まれない。UI 文言の規則が効くのは、checklist.yaml に写された分 (Button のライティング節など) だけ。checklist.yaml はコンポーネントに加えてデザインパターンにも広がった (段階導入中で、現状は page-layout のみ。マージ後に CI が `design-pattern-guidelines/checklists/<slug>.md` を生成)。出力の言い回しは「違反」「NG」「必須」を避け「ガイドラインでは〜とされている」型に揃える (plugins/smarthr-design-system/skills/design-review/SKILL.md, AGENTS.md, CONTRIBUTING.md)。
+
+17. **checklist.yaml は「本文の語気 → 基準の強さ」の写像を明文化している**。「〜してください」→ must、「〜を避けてください / しないでください」→ avoid、「〜を推奨します / 望ましい」→ should、「主に / 基本的に / 原則として」を伴う断定形 → should、迷ったら should。text は原文の意味を変えずに Do/Don't 形・終止形 (「〜する」「〜を避ける」) へ文体だけ変える。デザインパターンでは「AppHeader を画面の最上部に配置します」型の構成・配置の断定文もルール候補として拾い、「〜されます」「〜できます」型の機能記述・許容表現・理由説明は落とす。実装例のコードにしか無い構成は checklist に入れず「本文にない基準の候補」として人に返す (既存のコンポーネント / パターンのページに書かれていれば報告もしない)。severity は守るべき規則の意味ではないと CONTRIBUTING.md が断る (.github/prompts/generate-checklist.md, .github/prompts/update-checklist.md, CONTRIBUTING.md)。
 
 ## 索引テーブル
 
@@ -97,6 +99,9 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 | AI 機能のライティング | C/ai/index.mdx, ai-name.mdx, ai-help.mdx | 命名とヘルプページの記載事項 |
 | repo の lint 設定 | package.json, .textlintrc, dict/prh-books.yml, AGENTS.md | textlint-rule-preset-smarthr の採用と無効化ルール |
 | 配布 AI プラグインの design-review | plugins/smarthr-design-system/skills/design-review/SKILL.md | 差分レビューの観点・重大度 4 段・断定しない出力文言 |
+| checklist.yaml の抽出規則 | .github/prompts/generate-checklist.md, .github/prompts/update-checklist.md | 抽出対象の文末・除外する文・語気からの severity 提案・Do/Don't 終止形への変換。パターンは「本文にない基準の候補」を別報告 |
+| checklist.yaml の運用 | CONTRIBUTING.md | 「smarthr-ui コンポーネント向け AI スキルの整備」節。severity は規則ではない旨、CI の validate / checklist-sync、デザインパターンの checklist.yaml |
+| デザインパターンの checklist (実例) | src/content/articles/products/design-patterns/page-layout/checklist.yaml, plugins/smarthr-design-system/skills/design-pattern-guidelines/checklists/page-layout.md | 現状唯一のパターン checklist と、その生成物 (must / should / avoid の凡例付き) |
 
 ## 出典 / 議事録の辿り方
 
@@ -110,7 +115,8 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 - **規則ごとの具体的な推奨 / 非推奨の語、OK / NG 例文、エラーメッセージの文型テンプレート全文**: ライセンス指定が無いため転載しない。C/idiomatic-usage/ichiran.mdx を起点に該当ページを直接読む。
 - **ヘルプページのタイプ別ライティングパターンの具体文型**: C/help-center/overview.mdx・step-by-step.mdx 末尾と faq.mdx の単一記事構成内 (52 行目付近) にある「ライティングパターン」節。basic-rule.mdx の「具体的な書き方のヒント」(63 行目以降) も原典で読む。basic-rule.mdx 末尾 (343 行目以降) はタイプ別ページへのリンク集で、パターン本体は各タイプのページにある。
-- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。
+- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。同じディレクトリに checklist.yaml が置かれ、ページ末尾の「使い方チェックリスト」節に表示される。メインナビゲーションのページに加わった目的・構成・妥当性の判断観点も、ライティングではないので扱わない。
+- **checklist 生成スキル本体** (`.claude/skills/generate-checklist/SKILL.md`, `.claude/skills/update-checklist/SKILL.md`): CONTRIBUTING.md の関連ファイル表に載るが、ローカル clone では `.claude/skills` を worktree から外しているため読めない。スキップ判定や severity の横串確認などの運用判断はそちらにあり、本蒸留では抽出規則のプロンプト (.github/prompts/) だけを見た。
 - **design-review スキルの手順詳細** (対象の決め方、`--fix` / `--no-existing`、サブエージェントの雛形 references/reviewer-prompt.md、指摘のまとめ方): コードレビューの手順でライティングの規則ではないので要点だけに留めた。plugins/smarthr-design-system/skills/design-review/ を直接読む。
 - **textlint-rule-preset-smarthr の個別ルール内容**: 別 repo (原典外)。この repo で分かるのはバージョン指定と無効化したルール名だけ (.textlintrc)。
 - **多言語 (英語ほか) の表記規則**: 対象ディレクトリ内にあるのは断片のみ — 日付形式の言語別一覧 (C/idiomatic-usage/count.mdx)、全文英語・翻訳結果での半角括弧 (C/idiomatic-usage/symbol.mdx)、「母国語」ではなく「得意な言語」(C/idiomatic-usage/other.mdx)、多言語化ページのレビュー (C/help-center/review.mdx)。翻訳文の書き方を体系的に定めたページは無い。

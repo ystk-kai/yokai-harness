@@ -27,6 +27,29 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-08
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、ハーネスファイルを lint する hook や CI は無い)。内訳は FYI 4 件で、BREAKING / RECOMMENDED は無い。claude-code-best-practice (2026-12-07 の drift 記録は ON HOLD の再掲・no drift・数値更新だけ) と awesome-design-md (README の全エントリのリンク先を getdesign.md に揃えただけ) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`d1d59d6..aac91cd`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 / hook | CLAUDE.md・AGENTS.md・hooks・CI workflow といったハーネスファイルを 58 の決定論的 check で採点する linter (AgentLint) がある。このハーネスはハーネスファイルを lint する hook も CI も持たないので、入れるかは将来の判断材料 | `README.md` Verification & CI Integration (247a329, 04e3099) |
+| 未対応 | FYI | subagent / skill | 1 つのハーネスを層に分けて寄与を測ると、効いたのは LLM を呼ばない宣言的 planning 層 (+24.1pp) で、LLM の revision gate は 4.3% の turn でしか発火しなかった (arXiv 2604.07236)。計画層のどこにモデル呼び出しを置くかは層ごとの寄与を測ってから決める | `README.md` Planning & Task Decomposition (aac91cd) |
+
+### 再蒸留 (smarthr-design-system) から
+
+`9840976..77908f6`。デザインパターンにも checklist.yaml が入り、生成プロンプトが基準の強さの当て方を明文化した。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | 文書から基準を抜き出すとき、原文の語気を強さに当てる対応を決めている (「〜してください」は must、禁止表現は avoid、推奨表現と「基本的に / 原則として」付きの断定は should、迷ったら should。text は意味を変えずに終止形へ文体だけ変える)。`ja-writing` / `ja-slop-review` でガイドラインの強さを書き分けるときの材料 | `.github/prompts/generate-checklist.md` ステップ 5・6 |
+| 未対応 | FYI | 運用 | 自動抽出で本文に無い基準を見つけても checklist に入れず候補として人に返し、既存ページに書かれていれば報告もしない。この台帳の「原典に無いことを足さない」と同じ型で、直す点は無い | `.github/prompts/generate-checklist.md` ステップ 7、`CONTRIBUTING.md` |
+
+---
 ## 2026-12-07
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで SessionStart hook なし)、`~/.claude/hooks/fs-scan-guard.py` と `commit-guard.sh` の拒否文面、`~/.claude/agents/reviewer.md` (`model` 指定なし)、`maintenance/yokai-refs-update/DISTILLING.md` の再蒸留プロンプト雛形を Read で確かめた。内訳は RECOMMENDED 1 件・FYI 10 件。再蒸留の段で RECOMMENDED と返った 6 件のうち 5 件は、当たり先が無いか既に原典の型に沿っているので FYI に落とした。smarthr-design-system (依存更新・サイト検索 UI のマークアップ修正・SegmentedControl 例と FloatArea / Input の checklist 修正で、ライティング規則に変更なし) は候補なし。

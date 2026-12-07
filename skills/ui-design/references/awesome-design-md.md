@@ -1,7 +1,7 @@
 ---
 source: https://github.com/voltagent/awesome-design-md
-distilled_commit: dd50aa80080529ed23ef8e5a908e3fbd298ce625
-distilled_at: 2026-12-04
+distilled_commit: 7bbe41f49bf73c902d5825b4374976c3be3f3f62
+distilled_at: 2026-12-08
 ---
 
 # awesome-design-md 蒸留版
@@ -20,7 +20,7 @@ distilled_at: 2026-12-04
 
 2. **リポジトリ構造は完全フラット**: `design-md/<site-slug>/DESIGN.md` の 1 階層のみ。slug は小文字サイト名で、一部はドメイン形 (`linear.app`, `mistral.ai`, `x.ai`, `together.ai`, `opencode.ai`, `cal`)、短縮形 (`squareup`, `ysl`, `character`)、レトロ系は年号付き (`dell-1996`, `nintendo-2001`)。カテゴリ分けはディレクトリではなく README.md の Collection 節にのみ存在する。
 
-3. **各サイトディレクトリで読む価値があるのは DESIGN.md だけ**: 旧来分に同居する `README.md` は getdesign.md へのリンクだけのスタブで、dd50aa8 で追加の 50 件にはそのスタブすら無い (design-md/deloitte/, design-md/github/ で確認)。ルート README が言及する `preview.html` / `preview-dark.html` はこの git リポジトリには存在しない (getdesign.md サイト側のみ)。README の Collection 節のリンク先も 2 種類あり、追加分はリポジトリ内パス (`design-md/<slug>/DESIGN.md`)、旧来分は getdesign.md の URL。`design-md/slack/` は引き続き README 未掲載。
+3. **各サイトディレクトリで読む価値があるのは DESIGN.md だけ**: 旧来分に同居する `README.md` は getdesign.md へのリンクだけのスタブで、dd50aa8 で追加の 50 件にはそのスタブすら無い (design-md/deloitte/, design-md/github/ で確認)。ルート README が言及する `preview.html` / `preview-dark.html` はこの git リポジトリには存在しない (getdesign.md サイト側のみ)。README の Collection 節のリンク先は 7bbe41f で全件 getdesign.md の URL (`https://getdesign.md/<slug>/design-md`) に統一され、リポジトリ内パスへのリンクは無い。URL の `<slug>` はディレクトリ名と同じなので、原典を読むときは `design-md/<slug>/DESIGN.md` に読み替える (例: `getdesign.md/mistral.ai/design-md` → design-md/mistral.ai/DESIGN.md)。`design-md/slack/` は引き続き README 未掲載。
 
 4. **DESIGN.md の形式は 3 型ある**: 大半は二部構成で、前半は YAML frontmatter (機械可読トークン: `version` / `name` / `description` / `colors` / `typography` / `rounded` / `spacing` / `components`。コンポーネント定義は `{colors.primary}` 形式のトークン参照)。後半の Markdown 本文は (a) 10 章型: Overview → Colors → Typography → Layout → Elevation & Depth → Shapes → Components → Do's and Don'ts → Responsive Behavior → Iteration Guide (例: design-md/stripe/DESIGN.md, design-md/linear.app/DESIGN.md) と、(b) Do's and Don'ts で終わる 8 章型 (Responsive Behavior と Iteration Guide の独立章が無い。旧来 84 件中 30 件超。例: design-md/oracle/DESIGN.md, design-md/sap/DESIGN.md)。dd50aa8 追加分も確認した範囲 (design-md/anthropic/DESIGN.md, design-md/deloitte/DESIGN.md) は 8 章型で、Layout 節内の "Responsive Strategy" に Breakpoints 表・Touch Targets・Collapsing Strategy・Image Behavior を揃えている (旧来の design-md/mydealz/DESIGN.md も同様の小節を持つ)。(c) frontmatter を持たない番号付き 9 章型: `# Design System Inspired by <Site>` で始まり、1. Visual Theme & Atmosphere → Color Palette & Roles → Typography Rules → Component Stylings → Layout Principles → Depth & Elevation → Do's and Don'ts → Responsive Behavior → 9. Agent Prompt Guide (Quick Color Reference・Example Component Prompts・Iteration Guide を内包)。README.md の "What's Inside Each DESIGN.md" 表が説明しているのはこの型だけ。例: design-md/tesla/DESIGN.md, design-md/sanity/DESIGN.md, design-md/theverge/DESIGN.md, design-md/lamborghini/DESIGN.md, design-md/mastercard/DESIGN.md, design-md/runwayml/DESIGN.md (全件の型別件数は未集計)。
 
