@@ -27,6 +27,20 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-09
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。内訳は FYI 2 件 (yomiyasu) で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering (README への 5 エントリ追加だけ)・claude-code-best-practice (v2.1.339 追従のバッジと changelog 追記だけ)・design.md (npm 公開設定と `ResolvedMotion` の型 export だけ)・smarthr-design-system (textlint-rule-preset-smarthr の依存更新だけ) は候補なし。
+
+### 再蒸留 (yomiyasu) から
+
+`3979c75..5477b4b` (v3.5.0)。根拠は CHANGELOG と docs の差分で、scripts と tests は読んでいない。ja-slop-review の references とは突き合わせていないので、規則の追加は人の文の言い回しを変えないと確かめられるまで見送る。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | 2 文の否定対比をまとめずに残す場合 (小説の語りと会話、紹介記事・宣伝文で短い文を重ねた所、後ろの文が別の主張を足している所) が yomiyasu の `rephrase-test.md` に書かれた。ja-slop-review の syntax-patterns §3 に同じ例外を足すかは、直す箇所を減らす歯止めなので確認なしで取り込めるが、原典自身が推敲での効果を測っていないと書いている | `CHANGELOG.md` 3.5.0 (推敲の手順の文書) |
+| 未対応 | FYI | skill | `calques.md` の「専用の回線」の例で、回線を使う時を「だけ」で限る後ろの文を、直しても残すことが追記された。限定語を消さない点は ja-slop-review の意味検算 (「だけ」の範囲確認) と同じ方向で、追加の規則は要らない見込み | `CHANGELOG.md` 3.5.0 (issue #90) |
+
+---
 ## 2026-12-08
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、ハーネスファイルを lint する hook や CI は無い)。内訳は FYI 4 件で、BREAKING / RECOMMENDED は無い。claude-code-best-practice (2026-12-07 の drift 記録は ON HOLD の再掲・no drift・数値更新だけ) と awesome-design-md (README の全エントリのリンク先を getdesign.md に揃えただけ) は候補なし。

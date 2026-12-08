@@ -1,7 +1,7 @@
 ---
 source: https://github.com/google-labs-code/design.md
-distilled_commit: db977b3c1d1f309269f43d5d17ae828d54bd6ae3
-distilled_at: 2026-11-19
+distilled_commit: a99ad1464276ee11fdf0ee875db579304eeed0e5
+distilled_at: 2026-12-09
 ---
 
 # design.md (DESIGN.md 形式仕様) 蒸留版
@@ -174,6 +174,9 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
   扱わない。今回の更新でも linter のソースは読んでおらず、ルールの挙動は `README.md` の Linting Rules 表と
   `docs/spec.md` の記述に拠った。実挙動が要るときは `npx @google/design.md spec --rules-only --format json`。
   `diff` の出力例に `motion` カテゴリが載っていないが、実装で扱うかは未確認。
+  `a99ad14` で `@google/design.md/linter` のライブラリ API が `ResolvedMotion` 型も export するようになり
+  (`packages/cli/src/linter/index.ts`)、npm 公開側は `prepack` で README / LICENSE を同梱し
+  `prepublishOnly` で `check-package` を回す構成になった。仕様・lint ルールは変わっていない。
 - **npm / Windows の運用トラブル対処** — `ENOVERSIONS` の registry 設定、`.md` サフィックスが
   Windows のファイル関連付けと衝突する件と `designmd` alias は `README.md` の CLI Reference を直接見る。
 - **`examples/` の各 DESIGN.md の中身** — 3 件とも完全なデザイン言語なので、雰囲気の参照に使うなら
