@@ -27,6 +27,22 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-10
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、Stop や完了時の検査 hook も CI も無い)。内訳は FYI 4 件 (awesome-harness-engineering) で、BREAKING / RECOMMENDED は無い。サブエージェントは完了 gate の 2 件を RECOMMENDED で返したが、根拠が README の注記だけでリンク先を読んでおらず、このハーネスには gate を差し込む先 (完了時 hook・CI) がまだ無いので、2026-12-08 の AgentLint と同じく FYI に落とした。claude-code-best-practice (v2.1.340 の frontmatter 64 KB 上限は実 skill の大きさから遠く、`lockedEffortLevel` は名前だけの記録) と smarthr-design-system (コンポーネント仕様・リソースページの導線・依存更新だけ) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`8514a4c..d32be11`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook / 運用 | 完了判定で agent の「done」を信じず、agent が出す receipt を agent が編集できない reviewer 所有の期待 check リストに照らす CLI (receipt-check) がある。申告 commit と test 済み commit の不一致・必須 check の失敗や skip・証拠の無い pass を落とす。このハーネスには完了時 hook も CI も無いので、gate を置くかは将来の判断材料 | `README.md` Verification & CI Integration (a44237d) |
+| 未対応 | FYI | hook / 運用 | agent の patch の 11% が不要な編集で、その 89% は挙動を変える。終了後に test を頼りに削る pruning は recall で self-auditing に勝ち (67% 対 36%)、precision では負ける (46% 対 66%)。差分の最小性を測る gate の材料 | `README.md` Evals & Verification (arXiv 2611.34875、d32be11) |
+| 未対応 | FYI | 運用 | test が見える評価では agent が spec でなく test に合わせにいく (SpecBench)。skill やハーネスを test で評価するなら held-out の test を分けて持つ | `README.md` Evals & Verification (arXiv 2605.21384、b986416) |
+| 未対応 | FYI | 運用 | LAM はハーネスのコスト (通信・memory アクセス・再計算・検証) を形式化し、検証を挟む最適な間隔を式で出す。検証頻度を決めるときの理論的な材料 | `README.md` Foundations (arXiv 2610.02488、afc5d78) |
+
+---
 ## 2026-12-09
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。内訳は FYI 2 件 (yomiyasu) で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering (README への 5 エントリ追加だけ)・claude-code-best-practice (v2.1.339 追従のバッジと changelog 追記だけ)・design.md (npm 公開設定と `ResolvedMotion` の型 export だけ)・smarthr-design-system (textlint-rule-preset-smarthr の依存更新だけ) は候補なし。
