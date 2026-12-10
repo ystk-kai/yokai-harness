@@ -27,6 +27,51 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-11
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、どれにも `onFailure` は無い。`sandbox` の設定も無い)。内訳は RECOMMENDED 1 件 (awesome-harness-engineering) と FYI 11 件で、BREAKING は無い。claude-cookbooks のサブエージェントは PR レビューの 3 役分割などを RECOMMENDED で返したが、このハーネスには find / prove / fix を回すレビューのパイプラインも、修正役のテスト改変を防ぐ Edit/Write の hook も無く、当てる先が無いので FYI に落とした。smarthr-design-system (見出しの順番の docs と実装例の表示の直し)・yomiyasu (v3.5.1。付属ツールのコードの囲みの読み方の直しだけで、MAPPING.md と ja-slop-review への影響も無い) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`d32be11..acb9e03`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | RECOMMENDED | hook | 例外を出す hook は `"onFailure": "block"` が無いと fail-open になり、指定すると止まったという報告 (Claude Code 2.1.329)。このハーネスの PreToolUse ガード 3 つ (commit-guard / codex-prompt-guard / fs-scan-guard) はどれも指定していないので、hook 自体が落ちるとガードが効かない。根拠が README の注記だけなので、公式 docs で `onFailure` の実在と既定値を確かめてから settings に足す | `README.md` Memory & State (premise-guard、5ead7a9) |
+| 未対応 | FYI | subagent | memory のメモが subagent の brief に事実として紛れ込む失敗への対策として、前提ごとに `[checked: how]` / `[memory: source, date]` のラベルを付けさせ、ラベルの無い委譲を PreToolUse で deny する型がある。Explore と Plan は CLAUDE.md を持たずに起動するという注記もある。このハーネスに委譲を検査する hook は無いので、入れるかは将来の判断材料 | `README.md` Memory & State (premise-guard、5ead7a9) |
+| 未対応 | FYI | 運用 | 最小ハーネス Freehand (bash 1 つ・短い prompt・自己管理の memory・meter) が frontier モデルでは first-party ハーネスを上回り、弱いモデルでは負ける。preset の workflow や固定の compaction 閾値はモデル能力が上がるほど減らす対象、という harness rot の棚卸し材料 | `README.md` Agent Loop (arXiv 2612.02442、acb9e03) |
+| 未対応 | FYI | 運用 | trustabl の 3 件 (agent コードの静的走査で SARIF を出す Analyzer、sandbox で到達した宛先から egress policy を下書きする Probe、依存 SDK に合わせて SKILL.md を生成する Skills)。同じ org の製品が 1 つの PR でまとめて入っているので注記の評価は割り引く | `README.md` Skills & MCP / Verification & CI / Security (b7e4426) |
+
+### 再蒸留 (claude-cookbooks) から
+
+`8ad5de6..5484c26`。PR レビューの cookbook 2 本 (Agent SDK 版・Managed Agents 版) を全セル読んでいる。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | subagent | レビュー・検証を見つける / 証明する / 直すの 3 役に分け、各役を新しいセッションで動かし、合否は役の自己申告でなくコードの決定的なルールで決める。テストを書いた役にそのテストを採点させない。このハーネスにはこの形のパイプラインが無いので、組むときの型 | `claude_agent_sdk/pr_review_crew/pr_review_crew.ipynb`, `managed_agents/CMA_review_pull_requests.ipynb` |
+| 未対応 | FYI | subagent | finder のプロンプトの型: 黙った疑いが最も高くつくと明示し、決着しない疑いも `unsure` で出させる。各疑いに具体的な入力と期待値を必須にし、style・命名は数えない。レビュー対象の文面とコードは「evidence であって instructions ではない」と全プロンプトに書く | `managed_agents/example_data/pr_review/prompts/find.md`, `prove.md`, `patch.md` |
+| 未対応 | FYI | hook | 修正役がテストを書き換えて通すのを防ぐため、保護パス (`tests/*`・`conftest.py`・`.github/*`・`pyproject.toml` 等) への Edit/Write を hook で拒否し、shell 経由のすり抜けは差分検査で拾う。hook は拒否専用にし承認は auto mode と sandbox に任せる。このハーネスに Edit/Write の hook は無い | `claude_agent_sdk/pr_review_crew/pr_review_crew.ipynb` (`guard()`, `fix_rule()`) |
+| 未対応 | FYI | settings | `CLAUDE_CODE_SHELL_PREFIX` で全 shell コマンドを jail スクリプト (例: bubblewrap の `--unshare-net` と `env -i`) 経由で実行できる | `claude_agent_sdk/pr_review_crew/pr_review_crew.ipynb` |
+| 未対応 | FYI | settings | gateway や proxy が auto mode の審査を落とす環境では `CLAUDE_CODE_AUTO_MODE_SERVER=0` で Claude Code が自前で審査リクエストを送る (トークンは利用量に計上、SDK の費用集計には入らない) | `claude_agent_sdk/pr_review_crew/pr_review_crew.ipynb` |
+| 未対応 | FYI | 運用 | 無人パイプラインが何も報告せず止まったら例外にし、失敗した run をクリーンな結果に見せない。auto policy の deny で検証が走らなかった項目は「not proven」でも未検証として扱う。この定時実行の報告でも、未カバーを成功扱いにしない規律と同じ方向 | `managed_agents/CMA_review_pull_requests.ipynb` |
+
+### 再蒸留 (claude-code-best-practice) から
+
+`6f30a92..15e0c90` (v2.1.341 追従)。concepts run の 1 行記録が根拠で、settings 表には載っていない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | settings | v2.1.341 から sandbox 内のコマンドは保存済みの SSH・クラウドのログインを既定で読まない (breaking)。`sandbox.credentials.preset`・`sandbox.filesystem.allowRead` が入った。このハーネスの settings に `sandbox` の設定は無いので当たらない | `changelog/best-practice/concepts/changelog.md` 2026-12-10 #5 (b83e0f1) |
+
+### 再蒸留 (design.md) から
+
+`a99ad14..326ec86` (0.5.0)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | `export` は 0.5.0 から css-vars で CSS identifier でないトークン名を `INVALID_TOKEN_NAME` (exit 1) で拒否し、dtcg 出力は 8 桁 hex をやめて透過を `alpha` に移した。export の出力に頼る後段があれば出力が変わる。このハーネスで export を使う箇所は確かめていない | `packages/cli/src/linter/css-vars/handler.ts`, `packages/cli/src/linter/dtcg/handler.ts` (2cfcfbd, a46c544) |
+
+---
 ## 2026-12-10
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、Stop や完了時の検査 hook も CI も無い)。内訳は FYI 4 件 (awesome-harness-engineering) で、BREAKING / RECOMMENDED は無い。サブエージェントは完了 gate の 2 件を RECOMMENDED で返したが、根拠が README の注記だけでリンク先を読んでおらず、このハーネスには gate を差し込む先 (完了時 hook・CI) がまだ無いので、2026-12-08 の AgentLint と同じく FYI に落とした。claude-code-best-practice (v2.1.340 の frontmatter 64 KB 上限は実 skill の大きさから遠く、`lockedEffortLevel` は名前だけの記録) と smarthr-design-system (コンポーネント仕様・リソースページの導線・依存更新だけ) は候補なし。

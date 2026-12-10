@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: e8b21a7017159dcf0d7a94423af750406e79521c
-distilled_at: 2026-12-10
+distilled_commit: 80906a968535c26a4d0fb1348092edb3eb565bf0
+distilled_at: 2026-12-11
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -39,7 +39,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 9. **操作語は UI 部品ごとに動詞を固定する**: ボタンは「押す」、テキストリンクは「開く」、ラジオは「選択する」、チェックボックスは「チェックを入れる / 外す」、スイッチは「有効にする / 無効にする」。「クリック」「タップ」は使わない。止める系 (キャンセル / 取り消し / 中断) と戻す系 (解除 / 差し戻し / 戻す) は意味の違いで使い分ける。外来語の操作名は語ごとに判断し、インポート・エクスポート等は和語側に寄せる一方でアップロード・ダウンロードはそのまま使う (C/idiomatic-usage/action.mdx)。
 
-10. **UI テキストは品詞で書き分ける**: 説明文は敬体で動詞まで書き体言止めを避ける。画面タイトル・項目名は名詞 (助詞は「の」)。ボタンは動詞の終止形だがサ変動詞の「する」は省く (理由は「短くシンプルなほうが業務アプリに適する」。オブジェクトを付けるなら助詞は「を」で、画面タイトル・項目名の「の」と対になる)。この例外は Button コンポーネントのページのライティング節と、その AI スキル用 checklist.yaml の sub_items にも同じ OK / NG 例付きで書かれた (それ以前はリンクだけで、抽出された項目から例外が落ちていた)。ダイアログのタイトルと実行ボタンのアクションを一致させる。リンクは「こちら」を避けて移動先を想起できる文言にする (WCAG 2.4.4 を参考文献に付ける)。監査ログだけは検索性を優先し、完結文ではなく「目的語 + を + 動詞」型の体言止めに統一する (C/ui-text/app-writing.mdx)。
+10. **UI テキストは品詞で書き分ける**: 説明文は敬体で動詞まで書き体言止めを避ける。画面タイトル・項目名は名詞 (助詞は「の」)。ボタンは動詞の終止形だがサ変動詞の「する」は省く (理由は「短くシンプルなほうが業務アプリに適する」。オブジェクトを付けるなら助詞は「を」で、画面タイトル・項目名の「の」と対になる)。この例外は Button コンポーネントのページのライティング節と、その AI スキル用 checklist.yaml の sub_items にも同じ OK / NG 例付きで書かれた (それ以前はリンクだけで、抽出された項目から例外が落ちていた)。ダイアログのタイトルと実行ボタンのアクションを一致させる。リンクは「こちら」を避けて移動先を想起できる文言にする (WCAG 2.4.4 を参考文献に付ける)。監査ログだけは検索性を優先し、完結文ではなく「目的語 + を + 動詞」型の体言止めに統一する (C/ui-text/app-writing.mdx)。見出しの階層はコンポーネント側の Heading ページ「使用上の注意」が、画面タイトル → セクションタイトル → ブロックタイトル → サブ・ブロックタイトル → サブ・サブ・ブロックタイトルの 5 段の順番を一覧だけで示す (アウトラインに沿って上位から順に使う想定。HEAD の本文に階層を飛ばしてよいとする記述は無い)。同ページのライティング節は「画面タイトルや項目名には名詞を使用する」へのリンクだけで、checklist.yaml にも同じ 2 点が must で入る (src/content/articles/products/components/heading/index.mdx, checklist.yaml)。
 
 11. **エラーメッセージは「事象・原因・対処」の 3 要素**。目的は「ユーザーがメッセージを見て問題を解決でき、次の操作に進める」こと。全部を載せられないときは**原因 > 対処 > 事象**の優先順。表示スペースで要素を変える: NotificationBar は原因 (または原因 + 対処) を 1 文程度、バックグラウンド処理は結果概要に事象・エラー詳細に原因と対処を書き、両者に同じ文を繰り返さない。原因の型 (仕様上不可・制限値超過・既に済・存在しない・未入力・未選択・不正・不一致・権限なし・不明) ごとに `{{変数}}` 入りの文型テンプレートがある (C/error-messages/overview.mdx, notificationbar.mdx, background-process.mdx)。
 
@@ -76,6 +76,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 | 類似語の使い分け | C/idiomatic-usage/other.mdx | デフォルト / プリセット、テンプレート / フォーマット、「場合」と「とき」の入れ子、特定ブラウザ名を冠した呼称を避ける (動作環境の別ブラウザで使えないと誤解させないため) など |
 | UI テキスト全般 | C/ui-text/app-writing.mdx | 説明文・画面タイトル・ボタン・ダイアログ・移動の助詞・リンク・一覧・ページタイトル・複製名・Tooltip・監査ログ |
 | Button のライティング (コンポーネント側) | src/content/articles/products/components/button/index.mdx, src/content/articles/products/components/button/checklist.yaml | 終止形・サ変の「する」省略・助詞「を」・アクションの明示。checklist.yaml は AI スキルの合成元 |
+| 見出しの順番 (コンポーネント側) | src/content/articles/products/components/heading/index.mdx, src/content/articles/products/components/heading/checklist.yaml | 「使用上の注意」に 5 段の見出しの順番の一覧。ライティング節は名詞の規則へのリンク |
 | ステータスラベル | C/ui-text/statuslabel.mdx | タスクの段階 (開始前 / 進行中 / 完了後 / 問題発生) ごとの語尾の型 |
 | 通知メール | C/ui-text/mail.mdx | 件名・本文・フッター。件名の接頭辞 / 接尾辞、期日は具体的な日付で |
 | アカウント・従業員名の表記 | C/ui-text/crew-account.mdx | 同姓同名への配慮、氏名と敬称、社員番号の併記、ビジネスネームと戸籍名 |
@@ -115,7 +116,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 - **規則ごとの具体的な推奨 / 非推奨の語、OK / NG 例文、エラーメッセージの文型テンプレート全文**: ライセンス指定が無いため転載しない。C/idiomatic-usage/ichiran.mdx を起点に該当ページを直接読む。
 - **ヘルプページのタイプ別ライティングパターンの具体文型**: C/help-center/overview.mdx・step-by-step.mdx 末尾と faq.mdx の単一記事構成内 (52 行目付近) にある「ライティングパターン」節。basic-rule.mdx の「具体的な書き方のヒント」(63 行目以降) も原典で読む。basic-rule.mdx 末尾 (343 行目以降) はタイプ別ページへのリンク集で、パターン本体は各タイプのページにある。
-- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。同じディレクトリに checklist.yaml が置かれ、ページ末尾の「使い方チェックリスト」節に表示される。メインナビゲーションのページに加わった目的・構成・妥当性の判断観点も、ライティングではないので扱わない。
+- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。同じディレクトリに checklist.yaml が置かれ、ページ末尾の「使い方チェックリスト」節に表示される。メインナビゲーションのページに加わった目的・構成・妥当性の判断観点も、ライティングではないので扱わない。値がない項目の表示 (empty-data)・バックグラウンド処理の結果 (background-jobs-results)・ウィザード・部署の廃止の実装例で、定義リストの項目名を `styleType: 'blockTitle'` にして見出しの階層を揃えた変更や余白・幅・背景色の修正も、文言ではなく表示の基準なので扱わない。
 - **checklist 生成スキル本体** (`.claude/skills/generate-checklist/SKILL.md`, `.claude/skills/update-checklist/SKILL.md`): CONTRIBUTING.md の関連ファイル表に載るが、ローカル clone では `.claude/skills` を worktree から外しているため読めない。スキップ判定や severity の横串確認などの運用判断はそちらにあり、本蒸留では抽出規則のプロンプト (.github/prompts/) だけを見た。
 - **design-review スキルの手順詳細** (対象の決め方、`--fix` / `--no-existing`、サブエージェントの雛形 references/reviewer-prompt.md、指摘のまとめ方): コードレビューの手順でライティングの規則ではないので要点だけに留めた。plugins/smarthr-design-system/skills/design-review/ を直接読む。
 - **textlint-rule-preset-smarthr の個別ルール内容**: 別 repo (原典外)。この repo で分かるのはバージョン指定と無効化したルール名だけ (.textlintrc)。

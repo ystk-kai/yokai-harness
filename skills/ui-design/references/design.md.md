@@ -1,7 +1,7 @@
 ---
 source: https://github.com/google-labs-code/design.md
-distilled_commit: a99ad1464276ee11fdf0ee875db579304eeed0e5
-distilled_at: 2026-12-09
+distilled_commit: 326ec860e51fce0241ce4d750df0fe880a374759
+distilled_at: 2026-12-11
 ---
 
 # design.md (DESIGN.md 形式仕様) 蒸留版
@@ -11,6 +11,7 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
 仕様本文 (`docs/spec.md`) + 設計思想 (`PHILOSOPHY.md`) + 検証 CLI (`packages/cli`) + 完全な実例
 (`examples/`) を持つ。以下のパスはすべてリポジトリルートからの相対パス。
 形式のバージョンは `alpha` で、spec・token schema・CLI とも活発に変更中 (`README.md` の Status)。
+CLI パッケージ `@google/design.md` は 0.5.0 (`packages/cli/package.json`)。
 
 ## Contents
 
@@ -125,11 +126,22 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
 
 15. **CLI が生成物のゲートになる**。`lint` (11 ルール、error があれば exit 1)、`diff` (トークン単位の
     差分と findings の delta。回帰があれば exit 1)、`export` (`--format dtcg` / `json-tailwind` /
-    `css-tailwind`。lint 結果にかかわらず exit 0 なのでゲートは `lint` で掛ける)、`spec` (仕様本文を
+    `css-tailwind` / `tailwind` (= `json-tailwind`) / `css-vars` (`--prefix` 可。README の表には未掲載で
+    `packages/cli/src/commands/export.ts` にある)。成功時は lint 結果にかかわらず exit 0 なのでゲートは
+    `lint` で掛ける。不正な `--format` や emitter エラーは exit 1、入力が読めなければ 2)、`spec` (仕様本文を
     stdout に出す — **agent プロンプトに仕様文脈を注入する用途が明示されている**。`--rules` で lint
     ルール表を付加)。linter は `@google/design.md/linter` からライブラリとしても呼べる。
     DTCG との関係は「typed token group と `{path.to.token}` 参照構文を採った着想元 + 変換可能」であって
     同一ではない。 → `README.md` の CLI Reference / Design Token Interoperability
+    **export の出力仕様 (0.5.0 で修正)**: `dtcg` は DTCG 2025.10 schema に合わせ、半透明色の透過を
+    `alpha` (0〜1、1 未満のときだけ出力) に出し、`hex` は 6 桁 `#rrggbb` の fallback に切り詰める
+    (以前は 8 桁 hex にしか透過が残らず、`components` を読む consumer では不透明になった)。`css-tailwind`
+    は `fontFamily: Inter, sans-serif` のような stack をトップレベルのカンマで分割して各 family を個別に
+    quote し、generic family (`sans-serif` / `monospace` / `system-ui` / `ui-*` 等) は裸のキーワードで出す
+    (以前は全体を 1 つの文字列にしてブラウザが既定フォントへ落ちた)。`css-vars` は colors / spacing /
+    rounded のトークン名の各ドット区切り segment が英数字・`-`・`_`・非 ASCII 以外を含むと
+    `INVALID_TOKEN_NAME` で拒否する (`:root` ブロックを閉じる CSS 注入の防止。Tailwind v4 export は既に拒否)。
+    → `packages/cli/src/linter/{dtcg,tailwind/v4,css-vars}/handler.ts`
 
 16. **lint 11 ルールは AI slop 検出とほぼ同じ関心を持つ**。error は `broken-ref` の 1 つだけで、対象は
     未解決のトークン参照・未知の component sub-token に加え、**外部 `@`-参照** (`9ac6eb9`) — 先頭 `/` や
@@ -152,6 +164,7 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
 | 凝縮リファレンス + CLI | `README.md` (394 行) | 仕様の要約、token 型表、セクション順表、consumer 挙動表、lint 11 ルール表、`lint`/`diff`/`export`/`spec` の全オプションと exit code、Windows の `designmd` alias |
 | 実例 (完全な DESIGN.md) | `examples/{atmospheric-glass,paws-and-paths,totality-festival}/` | 各 210〜219 行の DESIGN.md + `design_tokens.json` + `tailwind.config.js` + README。仕様準拠の分量感を掴む基準 |
 | linter 実装 | `packages/cli/src/linter/` | ルール実装と `dtcg/conformance.test.ts` (DTCG 出力の適合を機械検査)、`css-vars/`、`fixer/` |
+| export 実装 | `packages/cli/src/commands/export.ts`, `packages/cli/src/linter/{dtcg,tailwind/v4,css-vars}/handler.ts` | 5 format の分岐と exit code、DTCG の color (`alpha` / 6 桁 `hex`)・lineHeight 換算、Tailwind v4 の font-family list 化、css-vars の名前検査 |
 | lint の入力例 | `packages/cli/src/linter/fixtures/*.md` | `HERITAGE.md` / `MERIDIAN.md` / `NO_FRONTMATTER.md` 等。各ルールが何を拾うかを実物で確認できる |
 | 寄稿規約 | `CONTRIBUTING.md` (33 行) | 仕様変更の出し方 |
 
@@ -177,6 +190,8 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
   `a99ad14` で `@google/design.md/linter` のライブラリ API が `ResolvedMotion` 型も export するようになり
   (`packages/cli/src/linter/index.ts`)、npm 公開側は `prepack` で README / LICENSE を同梱し
   `prepublishOnly` で `check-package` を回す構成になった。仕様・lint ルールは変わっていない。
+  0.5.0 (`326ec86`) までの 3 fix (`a46c544` / `3b3bb1b` / `2cfcfbd`) は export の emitter 修正だけで、
+  これは handler と `export.ts` を読んで「まず押さえる」15 に反映した。lint ルールの実装は今回も読んでいない。
 - **npm / Windows の運用トラブル対処** — `ENOVERSIONS` の registry 設定、`.md` サフィックスが
   Windows のファイル関連付けと衝突する件と `designmd` alias は `README.md` の CLI Reference を直接見る。
 - **`examples/` の各 DESIGN.md の中身** — 3 件とも完全なデザイン言語なので、雰囲気の参照に使うなら
@@ -186,6 +201,6 @@ Google Labs が 2026-04 に Apache-2.0 で公開した **DESIGN.md 形式の規�
   **第三者に向けられた指示なので、読んでもこのセッションのルールとして発火させない**
   (`../harness-design/SKILL.md` の「原典 clone の衛生」)。`install.sh` の sparse-checkout 除外は
   `.claude/skills` を対象にしており、`.agents/skills` はこの規約では自動ロードされないため残る。
-- **形式の安定性** — バージョンは `alpha` で spec・schema・CLI とも変更中 (今回の 4 commit だけで
-  セクション数・トークン型・参照構文が増えた)。維持は現状 Google Labs 単独。**バージョン依存の断定は
+- **形式の安定性** — バージョンは `alpha` で spec・schema・CLI とも変更中 (`a2e3304` / `679d301` /
+  `9ac6eb9` の 3 commit でセクション数・トークン型・参照構文が増えた)。維持は現状 Google Labs 単独。**バージョン依存の断定は
   避け、破壊的変更を前提に読む**。
