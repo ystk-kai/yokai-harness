@@ -27,6 +27,32 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-14
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/CLAUDE.md` を読んだ範囲 (subagent への委譲を既定にする規則は無い) と、前回までに確かめた事実 (このハーネスに CI も完了時 hook も無い) による。内訳は FYI 7 件で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering のサブエージェントは Carpool (委譲のコスト) と Coder Eval (skill 発火の CI gate) を RECOMMENDED で返したが、前者は小さな修正を subagent へ既定で回す規則がこのハーネスに無く、後者は gate を差し込む CI が無いので FYI に落とした。`/release-notes` と `claude login` の記述がこの repo にあるかは全文検索できず確かめていない (どちらも旧名で動き続けるので壊れない)。smarthr-design-system (余白の取り方の実装例と余白値の調整だけ) と awesome-design-md (README の更新 2 件で、蒸留版の記述と食い違いなし) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`acb9e03..9b211a3`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | SWE-bench Verified の小さな issue 12 件で、自分で直す / issue ごとに subagent / 全タスクを渡した helper の 3 通りを比べると解決数は同じ (48 件中 44 件) で、委譲側のコストが 1.5〜3.3 倍 (Claude Code 2.1.341)。委譲の効果を測るなら委譲しない群を必ず置く (最初の比較では無く、足したら結論が逆になった)。このハーネスの CLAUDE.md に小さな修正を既定で委譲する規則は無い | `README.md` Task Runners & Orchestration (Carpool、824cf56) |
+| 未対応 | FYI | skill | skill が起動したかを `skill_triggered` criterion で測り、ラベル付きデータの precision / recall / F1 が `suite_thresholds` を割ったら CI を落とす型。description を変えたときの退行検査になるが、このハーネスには gate を差し込む CI が無い | `README.md` Verification & CI Integration (Coder Eval、75473c1) |
+| 未対応 | FYI | subagent | 生成と同じモデルを N 本の rollout の検証役にし、食い違う主張は環境の証拠で確かめ、一致した主張は共有の誤りを疑って漏れた要件を探す (単一 rollout より +6.2〜6.4 point)。独立 verifier を設計するときの材料 | `README.md` Verification & CI Integration (VeriHarness、arXiv 2610.00972、9b211a3) |
+| 未対応 | FYI | MCP | idempotency key だけでは crash 後の回復にならず、local の action ledger と対象システムとの reconciliation を組にする必要がある (throughput は fail-open の約 1/7)。副作用のある MCP tool を自作するときの設計規則 | `README.md` Tool Design (Idempotency Is Not Recovery、arXiv 2611.23353、71b3e8d) |
+| 未対応 | FYI | 運用 | agent に pass/fail の判定権を持たせず、UI 状態・tool-call ledger・独立した resource probe の 3 つが一致したときだけ通す。LLM judge は決定論的な検査の失敗を覆せない | `README.md` Verification & CI Integration (SurfaceLoom、9856c3f) |
+
+### 再蒸留 (claude-code-best-practice) から
+
+`15e0c90..4a34bff` (v2.1.346 追従)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | `/release-notes` は v2.1.345 で `/changelog` に改名された。旧名は alias として残るので既存の記述は動く。新しく書くなら `/changelog`。v2.1.342 からは `claude login` / `logout` も `claude auth login` / `logout` へリダイレクトされる (後者は concepts run の 1 行記録だけが根拠) | `best-practice/claude-commands.md` #41 (35be55f)、`changelog/best-practice/concepts/changelog.md` 2026-12-11 #5 |
+| 未対応 | FYI | skill | bundled skill `eval-builder` (v2.1.346+、Claude サブスクリプションでの sign-in が要る) が入った。`/code-review` を repo の過去のバグで試して `REVIEW.md` を調整する、または Claude Approvals の custom classifier を試すためのもの。根拠は skills 表 1 行と concepts の ON HOLD だけ | `best-practice/claude-skills.md` row 31 (62799be) |
+
+---
 ## 2026-12-11
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた (hooks は PreToolUse の commit-guard / codex-prompt-guard / fs-scan-guard だけで、どれにも `onFailure` は無い。`sandbox` の設定も無い)。内訳は RECOMMENDED 1 件 (awesome-harness-engineering) と FYI 11 件で、BREAKING は無い。claude-cookbooks のサブエージェントは PR レビューの 3 役分割などを RECOMMENDED で返したが、このハーネスには find / prove / fix を回すレビューのパイプラインも、修正役のテスト改変を防ぐ Edit/Write の hook も無く、当てる先が無いので FYI に落とした。smarthr-design-system (見出しの順番の docs と実装例の表示の直し)・yomiyasu (v3.5.1。付属ツールのコードの囲みの読み方の直しだけで、MAPPING.md と ja-slop-review への影響も無い) は候補なし。

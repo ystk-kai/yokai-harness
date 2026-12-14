@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 80906a968535c26a4d0fb1348092edb3eb565bf0
-distilled_at: 2026-12-11
+distilled_commit: 7a270d7608605661f4bed3b198950caada8a59f9
+distilled_at: 2026-12-14
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -49,7 +49,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 14. **ai/ は「AI で文章を書く方法」ではなく「AI 機能についての書き方」**。規定は 2 つだけ: (a) AI 機能の命名 — 個別機能は「AI + 目的 + 機能」型で、ロボットや人の役割を想起させる名前は使わない (UI 上は名前ではなく「by AI」ラベルで示す)。AI が中心価値の新規アプリは逆に役割を想起させる名前を許す。(b) AI 機能のヘルプページ — 学習利用の有無を明記する、品質と動作の期待値を合わせる注意書きを類似機能間で同じ表現にそろえる、有効化が同意とみなされる機能には注意書きを置く (C/ai/index.mdx, ai-name.mdx, ai-help.mdx)。
 
-15. **textlint との関係は「この repo 自身の MDX を lint している」まで**。ガイドライン本文は textlint-rule-preset-smarthr に言及していない。repo の `package.json` が `textlint-rule-preset-smarthr` (^1.38.3) と `textlint-rule-prh` を devDependency に持ち、`.textlintrc` で preset の一部ルール (句点混在・文長・全角半角間スペース・括弧周りスペース) を無効化し、`dict/prh-books.yml` (蒸留時点では中身はコメントアウトのみ) を読む。ガイドライン本文中の NG 例は `{/* textlint-disable */}` コメントで lint から除外している。各ガイドライン規則と preset のルールの対応表は原典に無い (AGENTS.md, package.json, .textlintrc)。
+15. **textlint との関係は「この repo 自身の MDX を lint している」まで**。ガイドライン本文は textlint-rule-preset-smarthr に言及していない。repo の `package.json` が `textlint-rule-preset-smarthr` (^1.38.4) と `textlint-rule-prh` を devDependency に持ち、`.textlintrc` で preset の一部ルール (句点混在・文長・全角半角間スペース・括弧周りスペース) を無効化し、`dict/prh-books.yml` (蒸留時点では中身はコメントアウトのみ) を読む。ガイドライン本文中の NG 例は `{/* textlint-disable */}` コメントで lint から除外している。各ガイドライン規則と preset のルールの対応表は原典に無い (AGENTS.md, package.json, .textlintrc)。
 
 16. **配布 AI プラグインの design-review はライティングガイドラインを直接は読まない**。`plugins/smarthr-design-system/` の design-review スキルは `.tsx` / `.jsx` の差分を component-guidelines と design-pattern-guidelines の 2 観点で並列レビューするもので、入力に contents/ は含まれない。UI 文言の規則が効くのは、checklist.yaml に写された分 (Button のライティング節など) だけ。checklist.yaml はコンポーネントに加えてデザインパターンにも広がった (段階導入中で、現状は page-layout のみ。マージ後に CI が `design-pattern-guidelines/checklists/<slug>.md` を生成)。出力の言い回しは「違反」「NG」「必須」を避け「ガイドラインでは〜とされている」型に揃える (plugins/smarthr-design-system/skills/design-review/SKILL.md, AGENTS.md, CONTRIBUTING.md)。
 
@@ -116,7 +116,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 - **規則ごとの具体的な推奨 / 非推奨の語、OK / NG 例文、エラーメッセージの文型テンプレート全文**: ライセンス指定が無いため転載しない。C/idiomatic-usage/ichiran.mdx を起点に該当ページを直接読む。
 - **ヘルプページのタイプ別ライティングパターンの具体文型**: C/help-center/overview.mdx・step-by-step.mdx 末尾と faq.mdx の単一記事構成内 (52 行目付近) にある「ライティングパターン」節。basic-rule.mdx の「具体的な書き方のヒント」(63 行目以降) も原典で読む。basic-rule.mdx 末尾 (343 行目以降) はタイプ別ページへのリンク集で、パターン本体は各タイプのページにある。
-- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。同じディレクトリに checklist.yaml が置かれ、ページ末尾の「使い方チェックリスト」節に表示される。メインナビゲーションのページに加わった目的・構成・妥当性の判断観点も、ライティングではないので扱わない。値がない項目の表示 (empty-data)・バックグラウンド処理の結果 (background-jobs-results)・ウィザード・部署の廃止の実装例で、定義リストの項目名を `styleType: 'blockTitle'` にして見出しの階層を揃えた変更や余白・幅・背景色の修正も、文言ではなく表示の基準なので扱わない。
+- **ライティング以外の領域** (コンポーネント・デザインパターン・デザイントークン・色・タイポ・IA・アクセシビリティ・ユーザビリティ): 同じ `src/content/articles/products/` 配下の components/、design-patterns/、design-tokens/、information-architecture/、usability/ と、`src/content/articles/` 直下の basics/・accessibility/ にある。本蒸留では扱わない。design-patterns/ は 22793ac7、design-tokens/ は 000ed385 で 1 ファイル構成のページも `<slug>/index.mdx` 形式に揃えられたので (例: design-tokens/color/index.mdx)、`<slug>.mdx` で探すと見つからない。見出し領域の構成 (リード文・UpwardLink・見出しの階層) や 2 カラムの配置理由はページレイアウト (design-patterns/page-layout/index.mdx) にあり、文言の規則ではなくレイアウトの基準として書かれている。同じディレクトリに checklist.yaml が置かれ、ページ末尾の「使い方チェックリスト」節に表示される。メインナビゲーションのページに加わった目的・構成・妥当性の判断観点も、ライティングではないので扱わない。値がない項目の表示 (empty-data)・バックグラウンド処理の結果 (background-jobs-results)・ウィザード・部署の廃止の実装例で、定義リストの項目名を `styleType: 'blockTitle'` にして見出しの階層を揃えた変更や余白・幅・背景色の修正も、文言ではなく表示の基準なので扱わない。余白の取り方 (design-patterns/spacing-layout-pattern/index.mdx) に加わった smarthr-ui 実装例と余白値の調整も同じ扱い。画面タイトル横の操作ボタンを「アイコンのみにせずテキストで表示する」変更 (968842ee) は実装例の DropdownMenuButton の trigger 文言に出るだけで、本文に文言の規則としては書かれていない。
 - **checklist 生成スキル本体** (`.claude/skills/generate-checklist/SKILL.md`, `.claude/skills/update-checklist/SKILL.md`): CONTRIBUTING.md の関連ファイル表に載るが、ローカル clone では `.claude/skills` を worktree から外しているため読めない。スキップ判定や severity の横串確認などの運用判断はそちらにあり、本蒸留では抽出規則のプロンプト (.github/prompts/) だけを見た。
 - **design-review スキルの手順詳細** (対象の決め方、`--fix` / `--no-existing`、サブエージェントの雛形 references/reviewer-prompt.md、指摘のまとめ方): コードレビューの手順でライティングの規則ではないので要点だけに留めた。plugins/smarthr-design-system/skills/design-review/ を直接読む。
 - **textlint-rule-preset-smarthr の個別ルール内容**: 別 repo (原典外)。この repo で分かるのはバージョン指定と無効化したルール名だけ (.textlintrc)。
