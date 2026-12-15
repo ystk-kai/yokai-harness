@@ -27,6 +27,21 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-16
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた範囲による (hooks は PreToolUse の deny 系ガード 3 本だけで、承認待ちを resume や並列化をまたいで保持する gate は無い。eval や CI も無い)。内訳は FYI 3 件で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering のサブエージェントは 3 件を独自の「中 / 低」で返したので、当てる先が無いことを確かめて FYI に落とした。claude-code-best-practice (`/tags` の追加と drift ログの観測。Enterprise の usage 集計用で、設計に直す点は無い) と smarthr-design-system (依存更新と実装例の表示の差し替え。preset のバージョン記述だけ追従) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`9b211a3..a4cac12`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook | 承認 gate は「拒否したら止まる」だけでなく、承認した作業が resume や並列の確認の後も落ちずに完了することも確かめる。最新の scope 付き判断を全遷移で保持し、完了はボタン押下やモデルの申告でなく実際の状態の証拠で判定する (対の承認で 300 件中 7 件が未完了、n8n の 59 workflow 中 4 件で Reject 後も効果が出た)。このハーネスの hook は deny 系だけで、承認を保持する gate は無い | `README.md` Human-in-the-Loop (Auditable Authorization、arXiv 2611.19237、d502c4e) |
+| 未対応 | FYI | 運用 | 比較では 1 回にモデルかハーネスの片方だけを変え、timeout した試行も pass rate の分母に数え、LLM-as-judge は集計一致だけでなく項目単位の一致 (kappa) も見る。このハーネスには eval の仕組みが無い | `README.md` Evals & Verification (empirical LLM evaluation field notes、642e111) |
+| 未対応 | FYI | 運用 | 記憶にはコードの対象を名指しで持たせ、refactor 後に moved / changed / missing を返して古いメモを現行として渡さない。auto-memory の「名指しされたファイル・関数は使う前に存在を確かめる」は Claude Code 側の既定の指示で既に入っている | `README.md` Memory & State (ClickHouse Loom、5be2f0e) |
+
+---
 ## 2026-12-14
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/CLAUDE.md` を読んだ範囲 (subagent への委譲を既定にする規則は無い) と、前回までに確かめた事実 (このハーネスに CI も完了時 hook も無い) による。内訳は FYI 7 件で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering のサブエージェントは Carpool (委譲のコスト) と Coder Eval (skill 発火の CI gate) を RECOMMENDED で返したが、前者は小さな修正を subagent へ既定で回す規則がこのハーネスに無く、後者は gate を差し込む CI が無いので FYI に落とした。`/release-notes` と `claude login` の記述がこの repo にあるかは全文検索できず確かめていない (どちらも旧名で動き続けるので壊れない)。smarthr-design-system (余白の取り方の実装例と余白値の調整だけ) と awesome-design-md (README の更新 2 件で、蒸留版の記述と食い違いなし) は候補なし。
