@@ -27,6 +27,37 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-17
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた範囲による (`env` に `CLAUDE_CODE_AUTO_MODE_SERVER` は無く、`mcpServers` の定義も無い)。内訳は FYI 5 件で、BREAKING / RECOMMENDED は無い。サブエージェントは `/code-review` の指摘の絞り込み (claude-code-best-practice) と Tool Search Tool (awesome-harness-engineering) を RECOMMENDED で返したが、前者はこの repo に `/code-review` を使う手順があるかを全文検索で確かめられず、後者は Claude API で自作エージェントを組むときの話で、Claude Code は deferred tool の検索を既に持つので、どちらも FYI に落とした。smarthr-design-system (余白レイアウトの checklist 追加と severity の調整だけで、文言の規則は変わらない) は候補なし。
+
+### 再蒸留 (claude-code-best-practice) から
+
+`9d8d16f..cee187a`。v2.1.348 の drift ログと commands 表が根拠。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | v2.1.348 から、Opus 5.5 と Fable では max 未満の effort の `/code-review` (`/review`) が軽微な指摘と変更前からある指摘を出さない。拾うには `--include-nits` / `--include-pre-existing` が要る。付けなくてもエラーにならず指摘が出ないだけなので、レビュー手順に組み込むなら気づきにくい。この repo の手順が `/code-review` に頼っているかは未確認 | `changelog/best-practice/claude-commands/changelog.md` 2026-12-16 #2、`best-practice/claude-commands.md` #68 |
+| 未対応 | FYI | hook | v2.1.348 で `UserPromptSubmit` hook が attachments を受け取るようになったと concepts run が 1 行だけ記録した。入力の形は書かれておらず表にも入っていない。このハーネスの hook は PreToolUse だけで、`UserPromptSubmit` は使っていない | `changelog/best-practice/concepts/changelog.md` 2026-12-16 #7 |
+
+### 再蒸留 (claude-cookbooks) から
+
+`5484c26..6456e20`。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | PR レビュー crew の notebook から `CLAUDE_CODE_AUTO_MODE_SERVER=0` で審査を Claude Code 側に送る回避策の記述が消え、gateway / proxy が auto mode の審査を落とすとコマンドが拒否されて止まりうる、対処は gateway 側で審査を通させること、とだけ書かれた。環境変数が無効になったとは書かれていない。この環境の settings に該当の環境変数は無い | `claude_agent_sdk/pr_review_crew/pr_review_crew.ipynb` (cell-09)、6456e20 |
+| 未対応 | FYI | 運用 | cookbook の Agent SDK 系 notebook の要求が `claude-agent-sdk>=0.2.192` に上がった。cookbook の書き方 (`ResultError`・`verbatim_prompts` など) を写すコードを書くなら下限を合わせる | `pyproject.toml`、6456e20 |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`a4cac12..0699abb`。README の注記が根拠で、リンク先の docs 本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | MCP | Claude API の Tool Search Tool は catalog 側の tool に `defer_loading: true` を付け、regex / BM25 の検索 tool と中核の数 tool だけを最初に載せ、見つかった tool を `tool_reference` で展開する (5 サーバ約 55k token の catalog で定義 token を 85% 超削減、cache prefix を壊さない)。Claude API で多数の MCP tool を持つエージェントを自作するときの材料。Claude Code は deferred tool の検索を既に持ち、このハーネスの settings に `mcpServers` の定義も無い | `README.md` Tool Design 最後尾 (Tool Search Tool、0699abb) |
+
+---
 ## 2026-12-16
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた範囲による (hooks は PreToolUse の deny 系ガード 3 本だけで、承認待ちを resume や並列化をまたいで保持する gate は無い。eval や CI も無い)。内訳は FYI 3 件で、BREAKING / RECOMMENDED は無い。awesome-harness-engineering のサブエージェントは 3 件を独自の「中 / 低」で返したので、当てる先が無いことを確かめて FYI に落とした。claude-code-best-practice (`/tags` の追加と drift ログの観測。Enterprise の usage 集計用で、設計に直す点は無い) と smarthr-design-system (依存更新と実装例の表示の差し替え。preset のバージョン記述だけ追従) は候補なし。
