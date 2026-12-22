@@ -27,6 +27,45 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-23
+
+この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` と `~/.claude/CLAUDE.md` を読んだ範囲による (settings に `advisorModel`・`model`・`mcpServers` は無く、`effortLevel` は明示している。hooks は PreToolUse だけで `Stop` / `SubagentStop` は無い。CLAUDE.md に `/advisor` と `/design` 系の記述は無い)。内訳は FYI 13 件で、BREAKING / RECOMMENDED は無い。サブエージェントは advisor の停止と `/design` 系コマンドの廃止 (claude-code-best-practice) を条件付きの BREAKING、`Stop` hook の baseline 分離と eval の測り方 (awesome-harness-engineering) を RECOMMENDED で返したが、いずれも上の範囲に当てる先が無いので FYI に落とした。skill 本文などこの repo の全文に `/advisor`・`/design` 系の記述が無いことまでは確かめていない。smarthr-design-system (依存更新だけ) と awesome-design-md (README の表紙の差し替えだけ) は候補なし。
+
+### 再蒸留 (claude-code-best-practice) から
+
+`cee187a..1e4fd2a` (v2.1.355 追従)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | settings | advisor が deprecated になり、2027 年 1 月から停止する (concepts の changelog は 2027-01-05〜20 と記録)。`advisorModel` 設定・`--advisor`・`/advisor` に頼る構成は停止後に効かなくなる。このハーネスの settings に `advisorModel` は無い | `best-practice/claude-commands.md` #58、`changelog/best-practice/concepts/changelog.md`、49bdb0f5 |
+| 未対応 | FYI | skill | `/design consent`・`/design revoke`・`/design-login` は v2.1.349 で廃止され、打たせる手順は動かない。`/design-sync` は Design System artifact としての公開だけになった (原典の skills 表への反映は ON HOLD) | `changelog/best-practice/claude-commands/changelog.md`、`changelog/best-practice/claude-skills/changelog.md`、5f7a035f |
+| 未対応 | FYI | hook | v2.1.353 で `SubagentStop` hook が `SubagentHandback` をブロックでき、`mcp_tool` hook に `onFailure: continue` が入った。subagent の最終報告を hook で検査する設計の材料。原典は 1 行の記録だけで書式の説明は無い。2026-12-11 節の `onFailure` を公式 docs で確かめるときに併せて見る | `changelog/best-practice/concepts/changelog.md`、8c3f6a0e |
+| 未対応 | FYI | settings | v2.1.352 で MCP tool の引数に対する deny / ask ルールが入った。原典に構文は無く settings 表にも未掲載なので、使うなら公式 docs で確かめる | `changelog/best-practice/concepts/changelog.md` |
+| 未対応 | FYI | settings | v2.1.354 で Opus 5.6 と Sonnet 5.6 が新しい既定モデルになった。このハーネスの settings は `model` を固定していないので、既定の変更を受ける側にある (原典の記述ではなく settings からの判断) | `changelog/best-practice/concepts/changelog.md`、ccbb9192 |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`0699abb..5edea4b`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | hook | `Stop` hook で完了を gate するなら、`SessionStart` / `PreToolUse` で baseline snapshot を取り、既存の未 commit 変更と agent が持ち込んだ違反を分けて後者だけを block する。セッションごとのループ上限を置き、修復が行き詰まったら人へ fail open する。このハーネスに `Stop` hook は無い | `README.md` Verification & CI Integration (redhand、4dfe291) |
+| 未対応 | FYI | 運用 | eval は素の API でなく配備する構成 (system prompt + tool) で測る (同じモデルで最大 34 point 差の報告)。internet を使う eval は offline sandbox + kill switch で回し、設計 metadata は採点者に見せず、人のラベルとの一致は偶然一致を補正して測る。このハーネスに eval の仕組みは無い | `README.md` Evals & Verification (Building strong safety evaluations、a98d951) |
+| 未対応 | FYI | subagent | 分割数だけを変えた 4,400 run の pilot で、中間の構成が正答率は首位 (0.830、両端は 0.720 / 0.770) だったが、事前に決めた基準に届かず「中間が最適」は支持されなかった。構成を比べるときは、反証条件の事前登録と token 量を揃えた群を置く | `README.md` Planning & Task Decomposition (Right-Sizing、arXiv 2608.23395、5edea4b) |
+| 未対応 | FYI | 運用 | 原因の agent と step を特定し、承認で gate した checkpoint から再実行して元の失敗と比べる型。失敗した GAIA 73 件中 13 件を 1 回で修復 (診断と切り離した self-correction は 4〜6 件) | `README.md` Debugging & Developer Experience (AgentDebugX、arXiv 2607.18754、a2839ab) |
+| 未対応 | FYI | hook | 変更前に hook と MCP サーバでコード・DB・env ファイルの savepoint を取り、許可済みの操作が失敗したら 1 コマンドで戻す。sandbox とは別の復旧層 | `README.md` Security, Sandbox & Permissions (undo、574aa33) |
+| 未対応 | FYI | subagent | 中央の orchestrator なしで claim → act → merge を回し、claim を終えた agent は知見を公開して引退、fresh context の後任が引き継ぐ。大規模な並列を設計するときの材料 | `README.md` Task Runners & Orchestration (Agensh、f91dafe) |
+
+### 再蒸留 (yomiyasu) から
+
+`f0b626f..d0cb703` (v3.6.0)。MAPPING.md と `ja-slop-review` に食い違う記述は無く、どちらも変えていない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | git の branch を指す「枝」は、同じ文に git の語が無くても「作業用の枝」「枝にコミット」のような形で見分けられる。ただし「剪定の作業用の枝」「決定木の既定の枝」にも当たると原典が限界に書いており、形だけで直すと文字どおりの文を変える。`ja-slop-review` の syntax-patterns §13 と banlist Tier 2 が挙げる漢字 1 字の名詞は版・頭・印だけ。2026-11-12 節の型 4・型 5 の項目とまとめて判断する | `skills/yomiyasu/references/calques.md` § 3・§ 4、`CHANGELOG.md` § 3.6.0、d0cb703 |
+| 未対応 | FYI | skill | 意味検算で見落としやすい時刻の形が 2 つ示された。24 時制に直しながら項目どうしの時刻を入れ替える形と、同じ時刻をまとめて別の文の時刻を消す形。`ja-slop-review` 手順 7 の数え比べと読み比べの範囲に入るので、足すとしても例だけ | `CHANGELOG.md` § 3.6.0、`docs/tools.md` § 3.6.0、d0cb703 |
+
+---
 ## 2026-12-17
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` を Read で確かめた範囲による (`env` に `CLAUDE_CODE_AUTO_MODE_SERVER` は無く、`mcpServers` の定義も無い)。内訳は FYI 5 件で、BREAKING / RECOMMENDED は無い。サブエージェントは `/code-review` の指摘の絞り込み (claude-code-best-practice) と Tool Search Tool (awesome-harness-engineering) を RECOMMENDED で返したが、前者はこの repo に `/code-review` を使う手順があるかを全文検索で確かめられず、後者は Claude API で自作エージェントを組むときの話で、Claude Code は deferred tool の検索を既に持つので、どちらも FYI に落とした。smarthr-design-system (余白レイアウトの checklist 追加と severity の調整だけで、文言の規則は変わらない) は候補なし。

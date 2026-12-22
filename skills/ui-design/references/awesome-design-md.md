@@ -1,7 +1,7 @@
 ---
 source: https://github.com/voltagent/awesome-design-md
-distilled_commit: f263c872e7ca1d41581cfee762df0017ce9018cc
-distilled_at: 2026-12-14
+distilled_commit: 990a5dcc995de6690a4af28ad65c2cad0b2eb475
+distilled_at: 2026-12-23
 ---
 
 # awesome-design-md 蒸留版

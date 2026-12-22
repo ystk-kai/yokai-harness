@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 674938b8e49b26bb1e2d68b41de19222d2803a70
-distilled_at: 2026-12-17
+distilled_commit: 45e0f600d96e5e37edf500433b7272480f27ed70
+distilled_at: 2026-12-23
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)
@@ -49,7 +49,7 @@ SmartHR Design System のうち、**プロダクトのライティングガイ�
 
 14. **ai/ は「AI で文章を書く方法」ではなく「AI 機能についての書き方」**。規定は 2 つだけ: (a) AI 機能の命名 — 個別機能は「AI + 目的 + 機能」型で、ロボットや人の役割を想起させる名前は使わない (UI 上は名前ではなく「by AI」ラベルで示す)。AI が中心価値の新規アプリは逆に役割を想起させる名前を許す。(b) AI 機能のヘルプページ — 学習利用の有無を明記する、品質と動作の期待値を合わせる注意書きを類似機能間で同じ表現にそろえる、有効化が同意とみなされる機能には注意書きを置く (C/ai/index.mdx, ai-name.mdx, ai-help.mdx)。
 
-15. **textlint との関係は「この repo 自身の MDX を lint している」まで**。ガイドライン本文は textlint-rule-preset-smarthr に言及していない。repo の `package.json` が `textlint-rule-preset-smarthr` (^1.39.0) と `textlint-rule-prh` を devDependency に持ち、`.textlintrc` で preset の一部ルール (句点混在・文長・全角半角間スペース・括弧周りスペース) を無効化し、`dict/prh-books.yml` (蒸留時点では中身はコメントアウトのみ) を読む。ガイドライン本文中の NG 例は `{/* textlint-disable */}` コメントで lint から除外している。各ガイドライン規則と preset のルールの対応表は原典に無い (AGENTS.md, package.json, .textlintrc)。
+15. **textlint との関係は「この repo 自身の MDX を lint している」まで**。ガイドライン本文は textlint-rule-preset-smarthr に言及していない。repo の `package.json` が `textlint-rule-preset-smarthr` (^1.40.0) と `textlint-rule-prh` を devDependency に持ち、`.textlintrc` で preset の一部ルール (句点混在・文長・全角半角間スペース・括弧周りスペース) を無効化し、`dict/prh-books.yml` (蒸留時点では中身はコメントアウトのみ) を読む。ガイドライン本文中の NG 例は `{/* textlint-disable */}` コメントで lint から除外している。各ガイドライン規則と preset のルールの対応表は原典に無い (AGENTS.md, package.json, .textlintrc)。
 
 16. **配布 AI プラグインの design-review はライティングガイドラインを直接は読まない**。`plugins/smarthr-design-system/` の design-review スキルは `.tsx` / `.jsx` の差分を component-guidelines と design-pattern-guidelines の 2 観点で並列レビューするもので、入力に contents/ は含まれない。UI 文言の規則が効くのは、checklist.yaml に写された分 (Button のライティング節など) だけ。checklist.yaml はコンポーネントに加えてデザインパターンにも広がった (段階導入中で、現状は page-layout と spacing-layout-pattern の 2 つ。どちらもレイアウトの基準で文言の規則は含まない。マージ後に CI が `design-pattern-guidelines/checklists/<slug>.md` を生成)。出力の言い回しは「違反」「NG」「必須」を避け「ガイドラインでは〜とされている」型に揃える (plugins/smarthr-design-system/skills/design-review/SKILL.md, AGENTS.md, CONTRIBUTING.md)。
 
