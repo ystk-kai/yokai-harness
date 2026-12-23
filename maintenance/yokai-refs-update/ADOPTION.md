@@ -27,6 +27,42 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-24
+
+照合は Grep と Read で行った。範囲は `skills/*/SKILL.md`・`maintenance/*/SKILL.md`・`instructions/`・`~/.claude/CLAUDE.md`・`~/.claude/settings.json` で、`skills/*/references/` の本文と hook スクリプトの中身は見ていない。内訳は RECOMMENDED 1 件、FYI 9 件 (うち却下 2 件) で、BREAKING は無い。サブエージェントが RECOMMENDED で返した項目のうち、承認規則の名指し・検証の儀式と一律の委譲・書式の禁止 (skills) と、compaction 要約の扱い (awesome-harness-engineering) は、上の範囲に当たる記述が無いので FYI に落とした。
+
+### 再蒸留 (skills) から
+
+`c82f95b..719bc4d`。パスは `skills/claude-api/` からの相対。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | RECOMMENDED | CLAUDE.md | 文法を崩してまで短くさせる文体の指示は、Opus 5.6 が字義どおり従い、返答がかなり読みにくくなる。原典は丸ごと外すよう勧め、「簡潔に」への置き換えもしない。`~/.claude/CLAUDE.md` の応答の文体の指定が、適用範囲を書かない形でこれに当たる。個人の好みの設定なので、外すか残すかは本人が決める。2026-12-03 節の簡潔さの項目は Fable 5.2 への切り替えが条件で、こちらは現行の既定モデルに当たる | `shared/prompt-audit.md` 1i、`shared/model-migration.md` § Migrating to Claude Opus 5.6 |
+| 未対応 | FYI | CLAUDE.md | 種類でくくった承認規則は、対象の行為と理由を名指す形に直し、戻せる定型作業は通す。承認なしで実行させない行為は hook や permission rule でも強制する。このハーネスに当たる規則は無い (2026-12-07 節の harness-audit H2 と同じ結論) | `shared/prompt-audit.md` Group 2 |
+| 未対応 | FYI | skill | 対象を名指さない見直しの指示は Opus 5.6 では外して再テストし、一律の委譲命令は「委譲が見合う条件」に書き換える。当たる記述は無い。近いのは `yokai-refs-update` 手順 4 の並列委譲で、対象は STALE / DEAD に限っているが、差分が小さいときに自分で処理する例外は無い | `shared/prompt-audit.md` 1d |
+| 未対応 | FYI | subagent | Sonnet 5.6 は書式の指示に厳密に従い、tag・脚注・markup の禁止が引用まで止めうる。Sonnet で動かす subagent に書式の禁止を書くなら、何の文章に向けたものかを添える | `shared/model-migration.md` § Migrating to Claude Sonnet 5.6、`shared/prompt-audit.md` 1d |
+| 未対応 | FYI | settings | API の既定 effort は Opus 5.6・Sonnet 5.6 とも `medium` (Sonnet 5.5 は `high`)。このハーネスの settings は `effortLevel` を明示している。Opus 5.6 の節にある追加の prompt 文は API を直接呼ぶ app 向けで、原典が Claude Code には要らないと書いているので写さない | `SKILL.md`、`shared/model-migration.md` |
+| 未対応 | FYI | 運用 | API を直接呼ぶハーネスを作るときの材料。過去の message の書き換えは Opus 5.6 / Sonnet 5.6 では既定で 400 になる。async tools の承認待ちはその call だけを止めるので、承認は行為を行う tool 側で強制する。Opus 5.6 は 30 日の data retention が必須で、ZDR の下では 400 になる | `shared/prompt-caching.md`、`shared/async-tools.md`、`SKILL.md` |
+| 却下 (Managed Agents を使っていない) | FYI | skill | Managed Agents の skill 上限は session あたり 500 (全 agent 合算)。以前の節で却下した項目の「agent 1 つに最大 20」は古い | `shared/managed-agents-tools.md` |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`5edea4b..25ee219`。README の注記が根拠で、論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | compaction の要約は user role に入るが、書いたのは compactor でユーザーではない。要約の中の「ユーザーが許可した」を承認の根拠にすると破れる (攻撃者の書いた振込先を通した割合は、要約からの policy で 91%、ユーザー本人の文からなら 0%)。許可の根拠は、境界を逐語で越えた認証済みのユーザーの文に限る。このハーネスに会話から許可を導く仕組みは無い | `README.md` Permissions & Authorization (arXiv 2611.32194、25ee219) |
+| 未対応 | FYI | 運用 | agent が自分の作業から書いた手順やメモは適用範囲を持たず、攻撃者がいなくても、別の文脈で禁じられたデータを 1.7〜3.2 倍多く開示した (7B〜32B の open model 6 種)。対策は元の role・目的・同意をラベルに付け、順位付けの前に絞ること。2026-11-11 節の memory への書き込みの項目と併せて判断する | `README.md` Memory & State (arXiv 2612.07857、ecf1cd0) |
+
+### 再蒸留 (claude-code-best-practice) から
+
+`1e4fd2a..dbe0183` (v2.1.357 追従)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 却下 (どの skill も使っていない) | FYI | skill | frontmatter 3 つの説明が更新された。`paths` の glob は primary working directory からの相対で書く (一部は現在のディレクトリが基準で、どの場合かは原典に無い)。`disallowed-tools` は `context: fork` なしだと起動後そのターンの残りにだけ効く。`shell` の既定は `bash` だが、Git Bash の無い Windows では `powershell` になる | `best-practice/claude-commands.md`、0c2209cf |
+
+---
 ## 2026-12-23
 
 この実行でも Grep ツールと grep コマンドは使えず、全文検索での照合はしていない。照合は `~/.claude/settings.json` と `~/.claude/CLAUDE.md` を読んだ範囲による (settings に `advisorModel`・`model`・`mcpServers` は無く、`effortLevel` は明示している。hooks は PreToolUse だけで `Stop` / `SubagentStop` は無い。CLAUDE.md に `/advisor` と `/design` 系の記述は無い)。内訳は FYI 13 件で、BREAKING / RECOMMENDED は無い。サブエージェントは advisor の停止と `/design` 系コマンドの廃止 (claude-code-best-practice) を条件付きの BREAKING、`Stop` hook の baseline 分離と eval の測り方 (awesome-harness-engineering) を RECOMMENDED で返したが、いずれも上の範囲に当てる先が無いので FYI に落とした。skill 本文などこの repo の全文に `/advisor`・`/design` 系の記述が無いことまでは確かめていない。smarthr-design-system (依存更新だけ) と awesome-design-md (README の表紙の差し替えだけ) は候補なし。
