@@ -27,6 +27,39 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-25
+
+この実行では Grep ツールが無く、全文検索での照合はしていない。照合は Read で全文を読んだ範囲による (`~/.claude/settings.json`・`~/.claude/CLAUDE.md`・`ja-slop-review` の SKILL.md と references の syntax-patterns.md・banlist.md・`ja-writing` の SKILL.md と MAPPING.md)。settings の hooks は PreToolUse だけで `Stop` は無い。内訳は FYI 7 件で、BREAKING / RECOMMENDED は無い。claude-code-best-practice (commands 2 件の文言直しと v2.1.358 への追従だけ) と smarthr-design-system (prettier の更新だけ) は候補なし。
+
+### 再蒸留 (nihongo) から
+
+`290f281..9e090c0` (v3.2.1)。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | 直訳やたとえの和語 1 語を定着した用語に戻す対応が増えた (棚・置き場 → フォルダ、写し・控え → コピー、見張り → 監視、手当て → 修正、出どころ → 出典、段 → 手順)。`ja-slop-review` には版・頭・印・正本・台帳と、分野の呼び名で決める問い (syntax-patterns §13) が既にある。語を足すと修正時に直す箇所が増え、人の文の言い回しを変えないことを確かめていないので FYI。足すなら、原典の規則が持つ「残す文脈」(戸籍の正本、住民票の写し、自転車置き場) と組で足す | `nihongo/ALWAYS.md` 7、`nihongo/scripts/lint_rules.json` |
+| 未対応 | FYI | skill | 「報告と文書の動作は漢語の動詞で書く」(直す → 修正する、足す → 追加する) は新規執筆の規則。修正時に当てると `ja-slop-review` 手順 0 の「読み手が分かる言葉を好みで言い換えない」に反するので、修正側には入れない | `nihongo/ALWAYS.md` 8、`nihongo/references/review.md` § 修正の原則 |
+| 未対応 | FYI | hook | 文章の検査を hook で掛けるときの歯止めの型。同じ文を止めるのは最大 2 回、2 回目は書き直しで消えた数字・URL・「未確認」の断りだけを見る、残すと判断された語は覚えて再び止めない、記録できないときと例外時は通す。このハーネスに文章を検査する hook は無い | `nihongo/scripts/lint.py`、`examples/hooks/claude-code-lint-hook.json` |
+
+### 再蒸留 (yomiyasu) から
+
+`d0cb703..c39bffb` (v3.6.1)。MAPPING.md が引く規則に変更は無く、MAPPING.md と `ja-slop-review` は変えていない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | skill | 依頼を打ち消した依頼に変える書き換え (「削除していただけますか」→「削除せずに残してください」) を検査が見落としていた。`ja-slop-review` 手順 7 の数え比べが挙げる否定の印は ない・ません・ず で、「〜ことなく」「〜なしで」は入っていない。読み比べの対象には入るので、足すなら印の例に加えるだけでよい (直す箇所は増えない) | `CHANGELOG.md` § 3.6.1、c39bffb |
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`25ee219..9dfc583`。README の注記が根拠で、リンク先の本文と論文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | 成功した run の 31.1% がハーネスの基準を 1 つ以上落としていた (4 ハーネス × 9 モデル、3,420 run)。eval を作るなら、成否とは別にハーネスの部品ごとの基準を採点する。このハーネスに eval の仕組みは無い | `README.md` Evals & Verification (Trial by Trace、arXiv 2610.32285、9dfc583) |
+| 未対応 | FYI | subagent | 計画・実装・レビューを別々の subagent にし、main thread には構造化した結果だけを返す。reviewer にはコードができた経緯を見せず、計画と実装のあいだに人の gate を置く。多段の実装ループを作るときの材料 | `README.md` Context Delivery & Compaction (Context isolation in coding agent loops、e0e516c) |
+| 未対応 | FYI | CLAUDE.md | 指示ファイルを実態と合わせ続けるための自動チェック 22 件を、308 チームの公開データが集めている。CLAUDE.md や skill の記述のずれを機械で検査するときの当たり先 | `README.md` Context Delivery & Compaction (How 308 teams share context、ed1f837) |
+
+---
 ## 2026-12-24
 
 照合は Grep と Read で行った。範囲は `skills/*/SKILL.md`・`maintenance/*/SKILL.md`・`instructions/`・`~/.claude/CLAUDE.md`・`~/.claude/settings.json` で、`skills/*/references/` の本文と hook スクリプトの中身は見ていない。内訳は RECOMMENDED 1 件、FYI 9 件 (うち却下 2 件) で、BREAKING は無い。サブエージェントが RECOMMENDED で返した項目のうち、承認規則の名指し・検証の儀式と一律の委譲・書式の禁止 (skills) と、compaction 要約の扱い (awesome-harness-engineering) は、上の範囲に当たる記述が無いので FYI に落とした。
