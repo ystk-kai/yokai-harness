@@ -1,7 +1,7 @@
 ---
 source: https://github.com/kufu/smarthr-design-system
-distilled_commit: 1e7749a013418c393b497db5f19508f178e9af9f
-distilled_at: 2026-12-25
+distilled_commit: 2f7fdf152d848ca9b1dab5708c7260e24228ca2a
+distilled_at: 2026-12-26
 ---
 
 # smarthr-design-system 蒸留版 (ライティングガイドライン)

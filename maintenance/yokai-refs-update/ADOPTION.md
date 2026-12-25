@@ -27,6 +27,30 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-26
+
+この実行でも Grep ツールが無く、全文検索での照合はしていない。照合は `~/.claude/settings.json`・`~/.claude/settings.local.json`・`~/.claude/CLAUDE.md` を読んだ範囲による (対象プロジェクトの `.claude/` は見ていない)。内訳は FYI 5 件で、BREAKING / RECOMMENDED は無い。サブエージェントが RECOMMENDED で返した MCP の承認の項目は、当たる設定が上の範囲に無いので FYI に落とした。claude-code-best-practice (日付と star 数の更新、既知の ON HOLD の再掲だけ) と smarthr-design-system (依存更新とアイコンの追加だけ) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`9dfc583..730b852`。README の注記が根拠で、論文とリンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | MCP | MCP tool の承認を tool 名だけで覚えると、server が同じ名前のまま引数を広げたときに、見ていない引数まで承認済みになる。原典の型は、承認を schema の digest に結び付けること。注記に host の名前は無く、Claude Code が当たるかは確かめていない。user の settings に MCP tool を名前で許可する規則は無い。足すときは、更新で引数が変わりうる server の書き込み系 tool を恒久の許可に入れるかを判断する | `README.md` Permissions & Authorization (The Name Is Not the Tool、arXiv 2612.25397、730b852) |
+| 未対応 | FYI | 運用 | 書いた agent が自分の作業を承認するのを、cold-start の検証と、repo の外に置いた鍵で止める実装例。自動の承認 gate を作るときの材料 | `README.md` Verification & CI Integration (RigLock、8e7b286) |
+| 未対応 | FYI | MCP | MCP セキュリティの論文・事故報告・scanner・gateway のリスト。新しい MCP サーバを信頼するか決めるときの当たり先 | `README.md` Related Awesome Lists (Awesome MCP Security、fbb5b1e) |
+
+### 再蒸留 (nihongo) から
+
+`9e090c0..12044c3`。規則の版は v3.2.1 のままで、増えたのは評価の資料。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | 運用 | skill や指示文の版を比べる評価の型。書き手と判定役が同じ会社のモデルだと同じ癖を高く評価しうるので、AI の判定を採点から外す。同じ依頼を新旧の版で同時に書かせ、合格条件を先に決め、差の 95% 範囲が 0 をまたげば「差があるとは言えない」とする。指標は公開文書との近さで、読みやすさや正しさは測れない | `evaluations/v3.2.md` § AIの判定をやめた理由・§ 比較の条件・§ 限界 |
+| 未対応 | FYI | hook | 論文・ドキュメント・推敲では、指示だけだと公開文書との近さに差があるとは言えず、保存前の自動検査 (書き直し最大 2 回) を足すと合計で改善した。ただし改善はドキュメントだけで、推敲は差があるとは言えない。検査と集計が同じプログラムなので、AI 特有の言葉の減少は独立した数字でもない。2026-12-25 節の文章検査 hook の項目と併せて見る材料で、入れる根拠にはならない | `evaluations/v3.2.md` § 結果・§ 限界 |
+
+---
 ## 2026-12-25
 
 この実行では Grep ツールが無く、全文検索での照合はしていない。照合は Read で全文を読んだ範囲による (`~/.claude/settings.json`・`~/.claude/CLAUDE.md`・`ja-slop-review` の SKILL.md と references の syntax-patterns.md・banlist.md・`ja-writing` の SKILL.md と MAPPING.md)。settings の hooks は PreToolUse だけで `Stop` は無い。内訳は FYI 7 件で、BREAKING / RECOMMENDED は無い。claude-code-best-practice (commands 2 件の文言直しと v2.1.358 への追従だけ) と smarthr-design-system (prettier の更新だけ) は候補なし。
