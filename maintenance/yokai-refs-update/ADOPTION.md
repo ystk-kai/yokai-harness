@@ -27,6 +27,22 @@
   必要になったら、それは台帳ではなく環境側に書くべき項目
 
 ---
+## 2026-12-27
+
+この実行でも Grep ツールが無く、全文検索での照合はしていない。照合は `~/.claude/settings.json`・`~/.claude/settings.local.json`・`~/.claude/CLAUDE.md` を読んだ範囲による (settings に compaction の閾値を決めるキーは無く、hooks は PreToolUse だけ。hook スクリプトの中身と対象プロジェクトの `.claude/` は見ていない)。内訳は FYI 4 件で、BREAKING / RECOMMENDED は無い。claude-code-best-practice (日付と star 数の更新、既知の ON HOLD の再掲だけ) は候補なし。
+
+### 再蒸留 (awesome-harness-engineering) から
+
+`730b852..5ff96ec`。README の注記が根拠で、論文とリンク先の本文は読んでいない。
+
+| 状態 | 深刻度 | 対象 | 内容 | 根拠 |
+|---|---|---|---|---|
+| 未対応 | FYI | settings | compaction が要るファイルを捨て、読み直しで window が埋まり、次の compaction が別の要るファイルを捨てる循環で、進まないまま token だけを使う。公開済みの 6 ハーネスで再現し、原因はモデルでなくハーネスとされる。注記にハーネスの名前は無く、Claude Code が当たるかは確かめていない。自動 compact の閾値を下げるときは、返答用の予備に加えて読み直すファイル群の大きさも見込む。このハーネスの settings は閾値を変えていない | `README.md` Context Delivery & Compaction (Self-Induced Livelock、arXiv 2612.29384、5ff96ec) |
+| 未対応 | FYI | hook | 破壊的な git・filesystem 操作を実行前に止める guard の実装例。`bash -c` で包んだコマンドや変数から組み立てたコマンドも解析し、sandbox ではないことと、どの失敗でコマンドが通るかを docs に明記する。自作の PreToolUse guard を見直すときに、同じ迂回が通るかを比べる材料。自作 guard がこの迂回を拾うかは確かめていない | `README.md` Security, Sandbox & Permissions (CC Safety Net、3f8ea6a) |
+| 未対応 | FYI | skill | `SKILL.md` の description に発火させる例とさせない例を書き、6 ケースの routing 評価で発火を確かめる型。この repo の skill の発火条件を直すときの当たり先 | `README.md` Skills & MCP (How to write SKILL.md、2e5508b) |
+| 未対応 | FYI | 運用 | 候補と baseline の run を比べる CI gate が、pass / fail / warn に加えて「証拠不足」を別の exit code で返す。eval を gate にするなら、判定できなかった場合を合格に混ぜない。このハーネスに eval の仕組みは無い | `README.md` Evals & Verification (AgentClash、aeb0b29) |
+
+---
 ## 2026-12-26
 
 この実行でも Grep ツールが無く、全文検索での照合はしていない。照合は `~/.claude/settings.json`・`~/.claude/settings.local.json`・`~/.claude/CLAUDE.md` を読んだ範囲による (対象プロジェクトの `.claude/` は見ていない)。内訳は FYI 5 件で、BREAKING / RECOMMENDED は無い。サブエージェントが RECOMMENDED で返した MCP の承認の項目は、当たる設定が上の範囲に無いので FYI に落とした。claude-code-best-practice (日付と star 数の更新、既知の ON HOLD の再掲だけ) と smarthr-design-system (依存更新とアイコンの追加だけ) は候補なし。
